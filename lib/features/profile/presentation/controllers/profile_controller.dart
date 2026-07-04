@@ -1,0 +1,79 @@
+import 'package:get/get.dart';
+import 'package:pai_so/core/models/user_settings_model.dart';
+import 'package:pai_so/core/services/database_service.dart';
+
+class ProfileController extends GetxController {
+  final DatabaseService _db = Get.find();
+
+  final settings = Rx<UserSettingsModel?>(null);
+
+  @override
+  void onInit() {
+    loadSettings();
+    super.onInit();
+  }
+
+  Future<void> loadSettings() async {
+    settings.value = await _db.getSettings();
+    if (settings.value == null) {
+      settings.value = UserSettingsModel();
+      await _db.saveSettings(settings.value!);
+    }
+  }
+
+  Future<void> updateProfile({String? name, String? currency, double? monthlyIncome, int? salaryDay, double? monthlyBudget}) async {
+    final s = settings.value;
+    if (s == null) return;
+    if (name != null) s.name = name;
+    if (currency != null) s.currency = currency;
+    if (monthlyIncome != null) s.monthlyIncome = monthlyIncome;
+    if (salaryDay != null) s.salaryDay = salaryDay;
+    if (monthlyBudget != null) s.monthlyBudget = monthlyBudget;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  Future<void> updateTheme(String mode) async {
+    final s = settings.value;
+    if (s == null) return;
+    s.themeMode = mode;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  Future<void> toggleBiometric() async {
+    final s = settings.value;
+    if (s == null) return;
+    s.biometricEnabled = !s.biometricEnabled;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  Future<void> toggleNotifications() async {
+    final s = settings.value;
+    if (s == null) return;
+    s.notificationsEnabled = !s.notificationsEnabled;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  Future<void> saveGroqApiKey(String key) async {
+    final s = settings.value;
+    if (s == null) return;
+    s.groqApiKey = key;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  Future<void> toggleSmsSync() async {
+    final s = settings.value;
+    if (s == null) return;
+    s.smsSyncEnabled = !s.smsSyncEnabled;
+    await _db.saveSettings(s);
+    settings.refresh();
+  }
+
+  void logout() {
+    Get.offAllNamed('/onboarding');
+  }
+}
