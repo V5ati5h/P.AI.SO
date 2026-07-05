@@ -51,7 +51,7 @@ class HealthScoreWidget extends StatelessWidget {
                       Text(
                         '$score',
                         style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.extrabold,
+                          fontWeight: FontWeight.w800,
                           fontSize: 22,
                           color: color,
                         ),
