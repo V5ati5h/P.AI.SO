@@ -196,87 +196,86 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         border: Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(_steps.length, (index) {
           final isCompleted = index < _currentStep;
           final isActive = index == _currentStep;
           final isLast = index == _steps.length - 1;
 
-          return Expanded(
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? cs.primary
+                      : isCompleted
+                          ? cs.primary.withValues(alpha: 0.1)
+                          : cs.surfaceContainerHighest.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
                     color: isActive
                         ? cs.primary
                         : isCompleted
-                            ? cs.primary.withValues(alpha: 0.1)
-                            : cs.surfaceContainerHighest.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isActive
-                          ? cs.primary
-                          : isCompleted
-                              ? cs.primary.withValues(alpha: 0.2)
-                              : cs.outlineVariant.withValues(alpha: 0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isCompleted)
-                        Icon(Icons.check_circle_rounded, size: 14, color: cs.primary)
-                      else
-                        Container(
-                          width: 14,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: isActive ? cs.onPrimary : cs.onSurfaceVariant.withValues(alpha: 0.3),
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            '${index + 1}',
-                            style: TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                              color: isActive ? cs.primary : cs.surface,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(width: 6),
-                      Text(
-                        _steps[index],
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: isActive || isCompleted ? FontWeight.bold : FontWeight.w500,
-                          color: isActive
-                              ? cs.onPrimary
-                              : isCompleted
-                                  ? cs.primary
-                                  : cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                            ? cs.primary.withValues(alpha: 0.2)
+                            : cs.outlineVariant.withValues(alpha: 0.2),
+                    width: 1,
                   ),
                 ),
-                if (!isLast)
-                  Expanded(
-                    child: Container(
-                      height: 2,
-                      margin: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: isCompleted
-                            ? cs.primary
-                            : cs.outlineVariant.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(1),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isCompleted)
+                      Icon(Icons.check_circle_rounded, size: 14, color: cs.primary)
+                    else
+                      Container(
+                        width: 14,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: isActive ? cs.onPrimary : cs.onSurfaceVariant.withValues(alpha: 0.3),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${index + 1}',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                            color: isActive ? cs.primary : cs.surface,
+                          ),
+                        ),
+                      ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _steps[index],
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: isActive || isCompleted ? FontWeight.bold : FontWeight.w500,
+                        color: isActive
+                            ? cs.onPrimary
+                            : isCompleted
+                                ? cs.primary
+                                : cs.onSurfaceVariant,
                       ),
                     ),
+                  ],
+                ),
+              ),
+              if (!isLast)
+                Container(
+                  width: 24,
+                  height: 2,
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: isCompleted
+                        ? cs.primary
+                        : cs.outlineVariant.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(1),
                   ),
-              ],
-            ),
+                ),
+            ],
           );
         }),
       ),

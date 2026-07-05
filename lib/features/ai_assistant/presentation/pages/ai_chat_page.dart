@@ -28,6 +28,8 @@ class AiChatPage extends GetView<AIController> {
       });
     }
 
+    final theme = Theme.of(context);
+
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
@@ -36,43 +38,47 @@ class AiChatPage extends GetView<AIController> {
           final session = controller.sessions.firstWhereOrNull((s) => s['id'] == sid);
           return GestureDetector(
             onTap: () => _showSessions(context),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [cs.primary, cs.tertiary]),
-                    borderRadius: BorderRadius.circular(8),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHigh,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [cs.primary, cs.tertiary]),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.auto_awesome, size: 10, color: Colors.white),
                   ),
-                  child: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    session != null ? (session['title'] as String) : 'AI Assistant',
-                    overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      session != null ? (session['title'] as String) : 'AI Assistant',
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_drop_down, size: 18, color: cs.onSurfaceVariant),
-              ],
+                  const SizedBox(width: 4),
+                  Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: cs.onSurfaceVariant),
+                ],
+              ),
             ),
           );
         }),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_comment_outlined),
             tooltip: 'New Chat',
             onPressed: () => controller.newSession(),
           ),
           IconButton(
-            icon: const Icon(Icons.history_rounded),
-            tooltip: 'Chat History',
-            onPressed: () => _showSessions(context),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(Icons.delete_sweep_outlined),
             tooltip: 'Clear history',
             onPressed: () => Get.defaultDialog(
               title: 'Clear History',
@@ -277,10 +283,13 @@ class AiChatPage extends GetView<AIController> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [cs.primary, cs.primary.withValues(alpha: 0.85)]),
-          borderRadius: BorderRadius.circular(16).copyWith(bottomRight: Radius.circular(4)),
+          color: cs.primaryContainer,
+          borderRadius: BorderRadius.circular(16).copyWith(bottomRight: const Radius.circular(4)),
         ),
-        child: Text(content, style: TextStyle(color: cs.onPrimary, fontSize: 15, height: 1.35)),
+        child: Text(
+          content,
+          style: TextStyle(color: cs.onPrimaryContainer, fontSize: 14, height: 1.35),
+        ),
       ),
     );
   }
@@ -292,8 +301,8 @@ class AiChatPage extends GetView<AIController> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: cs.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(16).copyWith(bottomLeft: Radius.circular(4)),
+          color: cs.surfaceContainerHigh.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(16).copyWith(bottomLeft: const Radius.circular(4)),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.15)),
         ),
         child: Column(
@@ -315,10 +324,10 @@ class AiChatPage extends GetView<AIController> {
             MarkdownBody(
               data: content,
               styleSheet: MarkdownStyleSheet(
-                p: TextStyle(color: cs.onSurface, fontSize: 15, height: 1.4),
-                h1: TextStyle(color: cs.onSurface, fontSize: 20, fontWeight: FontWeight.bold),
-                h2: TextStyle(color: cs.onSurface, fontSize: 17, fontWeight: FontWeight.bold),
-                h3: TextStyle(color: cs.onSurface, fontSize: 15, fontWeight: FontWeight.bold),
+                p: TextStyle(color: cs.onSurface, fontSize: 14, height: 1.45),
+                h1: TextStyle(color: cs.onSurface, fontSize: 18, fontWeight: FontWeight.bold),
+                h2: TextStyle(color: cs.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
+                h3: TextStyle(color: cs.onSurface, fontSize: 14, fontWeight: FontWeight.bold),
                 strong: const TextStyle(fontWeight: FontWeight.bold),
                 code: TextStyle(backgroundColor: cs.surfaceContainerHighest, fontSize: 13, color: cs.primary),
                 codeblockDecoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
@@ -339,7 +348,7 @@ class AiChatPage extends GetView<AIController> {
 
   Widget _buildInputBar(BuildContext context, ColorScheme cs, TextEditingController inputCtrl, VoidCallback send) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       decoration: BoxDecoration(
         color: cs.surface,
         border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
@@ -348,6 +357,7 @@ class AiChatPage extends GetView<AIController> {
         top: false,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
@@ -355,7 +365,7 @@ class AiChatPage extends GetView<AIController> {
                 const Spacer(),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -363,7 +373,13 @@ class AiChatPage extends GetView<AIController> {
                     controller: inputCtrl,
                     decoration: InputDecoration(
                       hintText: 'Type your message...',
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      fillColor: cs.surfaceContainerHigh,
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(24),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => send(),
@@ -371,18 +387,13 @@ class AiChatPage extends GetView<AIController> {
                     minLines: 1,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Material(
-                  color: cs.primary,
-                  shape: const CircleBorder(),
-                  elevation: 1,
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: send,
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      child: Icon(Icons.send_rounded, color: cs.onPrimary, size: 20),
-                    ),
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  icon: const Icon(Icons.send_rounded, size: 18),
+                  onPressed: send,
+                  style: IconButton.styleFrom(
+                    padding: const EdgeInsets.all(12),
+                    minimumSize: const Size(44, 44),
                   ),
                 ),
               ],
@@ -399,10 +410,11 @@ class AiChatPage extends GetView<AIController> {
       margin: const EdgeInsets.only(bottom: 8),
       child: OutlinedButton(
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           alignment: Alignment.centerLeft,
-          side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
+          side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.25)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: cs.surfaceContainerLow,
         ),
         onPressed: () {
           ctrl.text = text;
@@ -412,8 +424,8 @@ class AiChatPage extends GetView<AIController> {
           children: [
             Icon(Icons.chat_bubble_outline_rounded, size: 16, color: cs.primary),
             const SizedBox(width: 12),
-            Expanded(child: Text(text, style: TextStyle(color: cs.onSurface, fontSize: 14, fontWeight: FontWeight.w500))),
-            Icon(Icons.arrow_forward_ios_rounded, size: 12, color: cs.onSurfaceVariant),
+            Expanded(child: Text(text, style: TextStyle(color: cs.onSurface, fontSize: 13, fontWeight: FontWeight.w500))),
+            Icon(Icons.arrow_forward_ios_rounded, size: 10, color: cs.onSurfaceVariant),
           ],
         ),
       ),
