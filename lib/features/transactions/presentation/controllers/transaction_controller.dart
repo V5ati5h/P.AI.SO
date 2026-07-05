@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
+import 'package:pai_so/core/constants/app_constants.dart';
 import 'package:pai_so/core/models/transaction_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
+import 'package:pai_so/features/profile/presentation/controllers/profile_controller.dart';
 
 class TransactionController extends GetxController {
   final db = Get.find<DatabaseService>();
@@ -135,6 +137,72 @@ class TransactionController extends GetxController {
   void clearSelection() {
     selectedTransactions.clear();
     isMultiSelectMode.value = false;
+  }
+
+  List<String> get allCategories {
+    final custom = _loadCustomCategories();
+    return [...AppConstants.categories, ...custom];
+  }
+
+  List<String> _loadCustomCategories() {
+    try {
+      final s = Get.find<ProfileController>().settings.value;
+      return s?.customCategories ?? [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> addCustomCategory(String cat) async {
+    final profileCtrl = Get.find<ProfileController>();
+    final s = profileCtrl.settings.value;
+    if (s == null) return;
+    if (s.customCategories.contains(cat)) return;
+    s.customCategories = [...s.customCategories, cat];
+    await Get.find<DatabaseService>().saveSettings(s);
+    profileCtrl.settings.refresh();
+  }
+
+  Future<void> removeCustomCategory(String cat) async {
+    final profileCtrl = Get.find<ProfileController>();
+    final s = profileCtrl.settings.value;
+    if (s == null) return;
+    s.customCategories = s.customCategories.where((c) => c != cat).toList();
+    await Get.find<DatabaseService>().saveSettings(s);
+    profileCtrl.settings.refresh();
+  }
+
+  List<String> get allTransactionTypes {
+    final custom = _loadCustomTypes();
+    return [...AppConstants.transactionTypes, ...custom];
+  }
+
+  List<String> _loadCustomTypes() {
+    try {
+      final s = Get.find<ProfileController>().settings.value;
+      return s?.customTransactionTypes ?? [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> addCustomTransactionType(String type) async {
+    final profileCtrl = Get.find<ProfileController>();
+    final s = profileCtrl.settings.value;
+    if (s == null) return;
+    if (s.customTransactionTypes.contains(type)) return;
+    s.customTransactionTypes = [...s.customTransactionTypes, type];
+    await Get.find<DatabaseService>().saveSettings(s);
+    profileCtrl.settings.refresh();
+  }
+
+  Future<void> removeCustomTransactionType(String type) async {
+    final profileCtrl = Get.find<ProfileController>();
+    final s = profileCtrl.settings.value;
+    if (s == null) return;
+    s.customTransactionTypes = s.customTransactionTypes.where((t) => t != type).toList();
+    await Get.find<DatabaseService>().saveSettings(s);
+    profileCtrl.settings.refresh();
   }
 
   Future<void> bulkDelete() async {

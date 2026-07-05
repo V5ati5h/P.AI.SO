@@ -56,10 +56,9 @@ class DashboardController extends GetxController {
 
     final ba = budget > 0 && monthlyExpenses.value > 0
         ? (budget / monthlyExpenses.value * 100).clamp(0, 100)
-        : 50.0;
+        : 0.0;
 
-    // ponytail: naive consistency, per-category variance if needed
-    double sc = 80;
+    double sc = 0;
     try {
       final amounts = await Future.wait([1, 2, 3].map((m) {
         final month = _month - m;
@@ -73,7 +72,7 @@ class DashboardController extends GetxController {
       }
     } catch (_) {}
 
-    double bp = 100;
+    double bp = 0;
     final reminders = await _db.getReminders();
     if (reminders.isNotEmpty) {
       final paid = reminders.where((r) => r.isPaid).length;

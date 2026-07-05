@@ -8,6 +8,7 @@ class EditProfilePage extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     final s = controller.settings.value;
+    final cs = Theme.of(context).colorScheme;
     if (s == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
     final nameCtrl = TextEditingController(text: s.name);
@@ -22,38 +23,62 @@ class EditProfilePage extends GetView<ProfileController> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            TextFormField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
-              validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Personal Info', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: nameCtrl,
+                      decoration: const InputDecoration(labelText: 'Name'),
+                      validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    Obx(() => DropdownButtonFormField(
+                      value: _selectedCurrency.value,
+                      items: ['INR', 'USD', 'EUR', 'GBP', 'JPY'].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      onChanged: (v) => _selectedCurrency.value = v!,
+                      decoration: const InputDecoration(labelText: 'Currency'),
+                    )),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 16),
-            Obx(() => DropdownButtonFormField(
-              value: _selectedCurrency.value,
-              items: ['INR', 'USD', 'EUR', 'GBP', 'JPY'].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (v) => _selectedCurrency.value = v!,
-              decoration: const InputDecoration(labelText: 'Currency', border: OutlineInputBorder()),
-            )),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: incomeCtrl,
-              decoration: const InputDecoration(labelText: 'Monthly Income', border: OutlineInputBorder(), prefixText: '₹ '),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 16),
-            Obx(() => DropdownButtonFormField(
-              value: _salaryDay.value,
-              items: List.generate(28, (i) => i + 1).map((d) => DropdownMenuItem(value: d, child: Text('$d'))).toList(),
-              onChanged: (v) => _salaryDay.value = v!,
-              decoration: const InputDecoration(labelText: 'Salary Day', border: OutlineInputBorder()),
-            )),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: budgetCtrl,
-              decoration: const InputDecoration(labelText: 'Monthly Budget', border: OutlineInputBorder(), prefixText: '₹ '),
-              keyboardType: TextInputType.number,
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Financial Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: incomeCtrl,
+                      decoration: const InputDecoration(labelText: 'Monthly Income', prefixText: '₹ '),
+                      keyboardType: TextInputType.number,
+                    ),
+                    const SizedBox(height: 16),
+                    Obx(() => DropdownButtonFormField(
+                      value: _salaryDay.value,
+                      items: List.generate(28, (i) => i + 1).map((d) => DropdownMenuItem(value: d, child: Text('$d'))).toList(),
+                      onChanged: (v) => _salaryDay.value = v!,
+                      decoration: const InputDecoration(labelText: 'Salary Day'),
+                    )),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: budgetCtrl,
+                      decoration: const InputDecoration(labelText: 'Monthly Budget', prefixText: '₹ '),
+                      keyboardType: TextInputType.number,
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(
@@ -68,7 +93,7 @@ class EditProfilePage extends GetView<ProfileController> {
                 );
                 Get.back();
               },
-              child: const Text('Save'),
+              child: const Text('Save Changes'),
             ),
           ],
         ),

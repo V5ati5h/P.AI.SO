@@ -98,175 +98,207 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final cs = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Set Up Your Profile')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                prefixIcon: Icon(Icons.person_outline),
-              ),
-              textCapitalization: TextCapitalization.words,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _currency,
-              decoration: const InputDecoration(
-                labelText: 'Currency',
-                prefixIcon: Icon(Icons.monetization_on_outlined),
-              ),
-              items: _currencies
-                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                  .toList(),
-              onChanged: (v) => setState(() => _currency = v ?? 'INR'),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _incomeCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Monthly Income',
-                prefixIcon: Icon(Icons.trending_up),
-              ),
-              keyboardType: TextInputType.number,
-              validator: (v) =>
-                  (v == null ||
-                      double.tryParse(v) == null ||
-                      double.parse(v) <= 0)
-                  ? 'Enter a valid income'
-                  : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<int>(
-              value: _salaryDay,
-              decoration: const InputDecoration(
-                labelText: 'Salary Day',
-                prefixIcon: Icon(Icons.calendar_today),
-              ),
-              items: List.generate(
-                31,
-                (i) => DropdownMenuItem(value: i + 1, child: Text('${i + 1}')),
-              ),
-              onChanged: (v) => setState(() => _salaryDay = v ?? 1),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _budgetCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Monthly Budget',
-                prefixIcon: Icon(Icons.account_balance_wallet_outlined),
-              ),
-              keyboardType: TextInputType.number,
-              validator: (v) =>
-                  (v == null ||
-                      double.tryParse(v) == null ||
-                      double.parse(v) <= 0)
-                  ? 'Enter a valid budget'
-                  : null,
-            ),
-            const SizedBox(height: 24),
-            Text('Permissions', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _requestSms,
-                    icon: Icon(
-                      _smsGranted ? Icons.check_circle : Icons.sms_outlined,
-                      color: _smsGranted ? Theme.of(context).colorScheme.primary : null,
-                    ),
-                    label: Text(_smsGranted ? 'SMS Granted' : 'Enable SMS'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _requestNotification,
-                    icon: Icon(
-                      _notificationGranted
-                          ? Icons.check_circle
-                          : Icons.notifications_outlined,
-                      color: _notificationGranted ? Theme.of(context).colorScheme.primary : null,
-                    ),
-                    label: Text(
-                      _notificationGranted
-                          ? 'Notifications On'
-                          : 'Enable Notifications',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text('Security', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Obx(() {
-              if (!_authCtrl.isBiometricAvailable.value)
-                return const SizedBox.shrink();
-              return Column(
-                children: [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Enable Biometric'),
-                    subtitle: const Text('Unlock with fingerprint or face'),
-                    value: _authCtrl.isBiometricEnabled.value,
-                    onChanged: _authCtrl.toggleBiometric,
-                  ),
-                  const SizedBox(height: 8),
-                ],
-              );
-            }),
-            Obx(() {
-              // ponytail: show PIN setup when biometric is off or unavailable
-              if (_authCtrl.isBiometricAvailable.value &&
-                  _authCtrl.isBiometricEnabled.value) {
-                return const SizedBox.shrink();
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Enable PIN Lock'),
-                    subtitle: const Text('Secure app with a PIN code'),
-                    value: _pinEnabled,
-                    onChanged: (v) => setState(() => _pinEnabled = v),
-                  ),
-                  if (_pinEnabled) ...[
-                    const SizedBox(height: 8),
-                    Text('Set PIN', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    MaterialPinField(
-                      pinController: _pinCtrl,
-                      length: 4,
-                      theme: MaterialPinTheme(
-                        shape: MaterialPinShape.outlined,
-                        cellSize: const Size(48, 48),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Personal Info', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Name',
+                        prefixIcon: Icon(Icons.person_outline),
                       ),
+                      textCapitalization: TextCapitalization.words,
+                      validator: (v) =>
+                          (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
                     ),
                     const SizedBox(height: 16),
-                    Text('Confirm PIN', style: theme.textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    MaterialPinField(
-                      pinController: _confirmPinCtrl,
-                      length: 4,
-                      theme: MaterialPinTheme(
-                        shape: MaterialPinShape.outlined,
-                        cellSize: const Size(48, 48),
+                    DropdownButtonFormField<String>(
+                      value: _currency,
+                      decoration: const InputDecoration(
+                        labelText: 'Currency',
+                        prefixIcon: Icon(Icons.monetization_on_outlined),
                       ),
+                      items: _currencies
+                          .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                          .toList(),
+                      onChanged: (v) => setState(() => _currency = v ?? 'INR'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _incomeCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Monthly Income',
+                        prefixIcon: Icon(Icons.trending_up),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) =>
+                          (v == null ||
+                              double.tryParse(v) == null ||
+                              double.parse(v) <= 0)
+                          ? 'Enter a valid income'
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      value: _salaryDay,
+                      decoration: const InputDecoration(
+                        labelText: 'Salary Day',
+                        prefixIcon: Icon(Icons.calendar_today),
+                      ),
+                      items: List.generate(
+                        31,
+                        (i) => DropdownMenuItem(value: i + 1, child: Text('${i + 1}')),
+                      ),
+                      onChanged: (v) => setState(() => _salaryDay = v ?? 1),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _budgetCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Monthly Budget',
+                        prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) =>
+                          (v == null ||
+                              double.tryParse(v) == null ||
+                              double.parse(v) <= 0)
+                          ? 'Enter a valid budget'
+                          : null,
                     ),
                   ],
-                ],
-              );
-            }),
-            const SizedBox(height: 32),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Permissions', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _requestSms,
+                            icon: Icon(
+                              _smsGranted ? Icons.check_circle : Icons.sms_outlined,
+                              color: _smsGranted ? cs.primary : null,
+                            ),
+                            label: Text(_smsGranted ? 'SMS Granted' : 'Enable SMS'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: _requestNotification,
+                            icon: Icon(
+                              _notificationGranted
+                                  ? Icons.check_circle
+                                  : Icons.notifications_outlined,
+                              color: _notificationGranted ? cs.primary : null,
+                            ),
+                            label: Text(
+                              _notificationGranted
+                                  ? 'Notifications On'
+                                  : 'Enable Notifications',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Security', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    Obx(() {
+                      if (!_authCtrl.isBiometricAvailable.value)
+                        return const SizedBox.shrink();
+                      return Column(
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Enable Biometric'),
+                            subtitle: const Text('Unlock with fingerprint or face'),
+                            value: _authCtrl.isBiometricEnabled.value,
+                            onChanged: _authCtrl.toggleBiometric,
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      );
+                    }),
+                    Obx(() {
+                      if (_authCtrl.isBiometricAvailable.value &&
+                          _authCtrl.isBiometricEnabled.value) {
+                        return const SizedBox.shrink();
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Enable PIN Lock'),
+                            subtitle: const Text('Secure app with a PIN code'),
+                            value: _pinEnabled,
+                            onChanged: (v) => setState(() => _pinEnabled = v),
+                          ),
+                          if (_pinEnabled) ...[
+                            const SizedBox(height: 8),
+                            Text('Set PIN', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 8),
+                            MaterialPinField(
+                              pinController: _pinCtrl,
+                              length: 4,
+                              theme: MaterialPinTheme(
+                                shape: MaterialPinShape.outlined,
+                                cellSize: const Size(48, 48),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text('Confirm PIN', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 8),
+                            MaterialPinField(
+                              pinController: _confirmPinCtrl,
+                              length: 4,
+                              theme: MaterialPinTheme(
+                                shape: MaterialPinShape.outlined,
+                                cellSize: const Size(48, 48),
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
             Obx(
               () => FilledButton(
                 onPressed: _authCtrl.isLoading.value ? null : _onComplete,

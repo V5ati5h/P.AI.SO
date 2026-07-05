@@ -11,8 +11,20 @@ class AIController extends GetxController {
 
   @override
   void onInit() {
-    messages.add({'role': 'assistant', 'content': 'Hi! I\'m your financial assistant. Ask me about your spending, savings, or anything about your finances.'});
+    _loadHistory();
     super.onInit();
+  }
+
+  Future<void> _loadHistory() async {
+    final history = await _db.getChatMessages();
+    if (history.isEmpty) {
+      messages.add({
+        'role': 'assistant',
+        'content': 'Hi! I\'m your financial assistant. Ask me about your spending, savings, or anything about your finances.',
+      });
+    } else {
+      messages.addAll(history);
+    }
   }
 
   Future<String> loadFinancialContext() async {
@@ -26,6 +38,7 @@ class AIController extends GetxController {
   Future<void> sendMessage(String msg) async {
     if (msg.trim().isEmpty) return;
     messages.add({'role': 'user', 'content': msg});
+    await _db.saveChatMessage('user', msg);
     isLoading.value = true;
 
     final context = await loadFinancialContext();
@@ -33,6 +46,16 @@ class AIController extends GetxController {
 
     isLoading.value = false;
     messages.add({'role': 'assistant', 'content': reply});
+    await _db.saveChatMessage('assistant', reply);
+  }
+
+  Future<void> clearHistory() async {
+    await _db.clearChatMessages();
+    messages.clear();
+    messages.add({
+      'role': 'assistant',
+      'content': 'Hi! I\'m your financial assistant. Ask me about your spending, savings, or anything about your finances.',
+    });
   }
 
   Future<String> getInsights() async {

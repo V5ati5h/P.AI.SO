@@ -11,6 +11,8 @@ class UserSettingsModel {
   String themeMode;
   bool notificationsEnabled;
   bool onboardingComplete;
+  List<String> customCategories;
+  List<String> customTransactionTypes;
   DateTime createdAt;
 
   UserSettingsModel({
@@ -26,8 +28,12 @@ class UserSettingsModel {
     this.themeMode = 'system',
     this.notificationsEnabled = true,
     this.onboardingComplete = false,
+    List<String>? customCategories,
+    List<String>? customTransactionTypes,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  })  : customCategories = customCategories ?? [],
+        customTransactionTypes = customTransactionTypes ?? [],
+        createdAt = createdAt ?? DateTime.now();
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -42,6 +48,8 @@ class UserSettingsModel {
         'themeMode': themeMode,
         'notificationsEnabled': notificationsEnabled ? 1 : 0,
         'onboardingComplete': onboardingComplete ? 1 : 0,
+        'customCategories': customCategories.isEmpty ? null : customCategories.join(','),
+        'customTransactionTypes': customTransactionTypes.isEmpty ? null : customTransactionTypes.join(','),
         'createdAt': createdAt.toIso8601String(),
       };
 
@@ -58,6 +66,16 @@ class UserSettingsModel {
         themeMode: m['themeMode'] as String? ?? 'system',
         notificationsEnabled: (m['notificationsEnabled'] as int?) != 0,
         onboardingComplete: (m['onboardingComplete'] as int?) == 1,
+        customCategories: (m['customCategories'] as String?)
+                ?.split(',')
+                .where((c) => c.isNotEmpty)
+                .toList() ??
+            [],
+        customTransactionTypes: (m['customTransactionTypes'] as String?)
+                ?.split(',')
+                .where((t) => t.isNotEmpty)
+                .toList() ??
+            [],
         createdAt: DateTime.parse(m['createdAt'] as String),
       );
 }

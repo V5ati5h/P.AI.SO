@@ -143,10 +143,13 @@ class TransactionListPage extends GetView<TransactionController> {
           }),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Get.to(() => const AddTransactionPage()),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: Obx(() {
+        if (controller.transactions.isEmpty) return const SizedBox.shrink();
+        return FloatingActionButton(
+          onPressed: () => Get.to(() => const AddTransactionPage()),
+          child: const Icon(Icons.add),
+        );
+      }),
     );
   }
 
@@ -251,7 +254,7 @@ class _FilterBar extends StatelessWidget {
                       hint: const Text('Category', style: TextStyle(fontSize: 12)),
                       items: [
                         const DropdownMenuItem(value: null, child: Text('All')),
-                        ...AppConstants.categories.map((c) =>
+                        ...controller.allCategories.map((c) =>
                             DropdownMenuItem(value: c, child: Text(c))),
                       ],
                       onChanged: (v) => controller.filterByCategory(v ?? ''),

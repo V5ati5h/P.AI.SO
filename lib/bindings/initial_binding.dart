@@ -8,6 +8,7 @@ import '../features/transactions/presentation/controllers/transaction_controller
 import '../features/analytics/presentation/controllers/analytics_controller.dart';
 import '../features/ai_assistant/presentation/controllers/ai_controller.dart';
 import '../features/profile/presentation/controllers/profile_controller.dart';
+import '../features/sms_reader/presentation/controllers/sms_controller.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -16,10 +17,11 @@ class InitialBinding extends Bindings {
     Get.put(GroqService(), permanent: true);
     Get.put(NotificationService(), permanent: true);
     Get.put(SmsService(), permanent: true);
-    Get.lazyPut(() => DashboardController());
-    Get.lazyPut(() => TransactionController());
-    Get.lazyPut(() => AnalyticsController());
-    Get.lazyPut(() => AIController());
-    Get.lazyPut(() => ProfileController());
+    Get.put(DashboardController(), permanent: true);
+    Get.put(TransactionController(), permanent: true);
+    Get.put(AnalyticsController(), permanent: true);
+    Get.put(AIController(), permanent: true);
+    Get.put(ProfileController(), permanent: true);
+    Get.put(SmsController(), permanent: true);
   }
 }

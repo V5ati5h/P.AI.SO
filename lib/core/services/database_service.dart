@@ -18,11 +18,11 @@ class DatabaseService {
   Future<Database> _init() async {
     final dbPath = await getDatabasesPath();
     final path = '$dbPath/paiso.db';
-    return openDatabase(path, version: 3, onCreate: _createTables, onUpgrade: _onUpgrade);
+    return openDatabase(path, version: 4, onCreate: _createTables, onUpgrade: _onUpgrade);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    for (final t in ['transactions', 'budgets', 'incomes', 'investments', 'reminders', 'user_settings']) {
+    for (final t in ['transactions', 'budgets', 'incomes', 'investments', 'reminders', 'user_settings', 'chat_messages']) {
       await db.execute('DROP TABLE IF EXISTS $t');
     }
     await _createTables(db, newVersion);
@@ -108,6 +108,16 @@ class DatabaseService {
         themeMode TEXT NOT NULL DEFAULT 'system',
         notificationsEnabled INTEGER NOT NULL DEFAULT 1,
         onboardingComplete INTEGER NOT NULL DEFAULT 0,
+        customCategories TEXT,
+        customTransactionTypes TEXT,
+        createdAt TEXT NOT NULL
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE chat_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        role TEXT NOT NULL,
+        content TEXT NOT NULL,
         createdAt TEXT NOT NULL
       )
     ''');
@@ -337,5 +347,28 @@ class DatabaseService {
       map.remove('id');
       s.id = await db.insert('user_settings', map);
     }
+  }
+
+  Future<List<Map<String, String>>> getChatMessages() async {
+    final db = await database;
+    final rows = await db.query('chat_messages', orderBy: 'createdAt ASC');
+    return rows.map((r) => {
+      'role': r['role'] as String,
+      'content': r['content'] as String,
+    }).toList();
+  }
+
+  Future<void> saveChatMessage(String role, String content) async {
+    final db = await database;
+    await db.insert('chat_messages', {
+      'role': role,
+      'content': content,
+      'createdAt': DateTime.now().toIso8601String(),
+    });
+  }
+
+  Future<void> clearChatMessages() async {
+    final db = await database;
+    await db.delete('chat_messages');
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:pai_so/core/models/user_settings_model.dart';
 import 'package:pai_so/features/auth/presentation/controllers/auth_controller.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -60,7 +59,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (_currentPage < _pages.length - 1) {
       _controller.nextPage(duration: 300.milliseconds, curve: Curves.easeInOut);
     } else {
-      _authCtrl.completeSetup(UserSettingsModel());
+      Get.toNamed('/setup-wizard');
     }
   }
 
@@ -75,7 +74,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: _currentPage < _pages.length - 1
-                    ? () => _authCtrl.completeSetup(UserSettingsModel())
+                    ? () => Get.toNamed('/setup-wizard')
                     : null,
                 child: const Text('Skip'),
               ),

@@ -1,12 +1,18 @@
+import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:android_sms_reader/android_sms_reader.dart';
 import 'package:pai_so/core/models/transaction_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
 import 'package:pai_so/core/services/sms_service.dart';
+import 'package:pai_so/features/profile/presentation/controllers/profile_controller.dart';
 
 class SmsController extends GetxController {
   final db = Get.find<DatabaseService>();
   final smsService = SmsService();
+  static const _channel = MethodChannel('com.paiso.pai_so/sms');
+
+  StreamSubscription<AndroidSMSMessage>? _smsSubscription;
 
   final hasPermission = false.obs;
   final autoSync = false.obs;
@@ -15,12 +21,63 @@ class SmsController extends GetxController {
 
   @override
   void onInit() {
-    checkPermission();
+    _init();
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    _smsSubscription?.cancel();
+    super.onClose();
+  }
+
+  Future<void> _init() async {
+    hasPermission.value = await smsService.hasPermission();
+
+    try {
+      final s = Get.find<ProfileController>().settings.value;
+      autoSync.value = s?.smsSyncEnabled ?? false;
+    } catch (_) {}
+
+    if (hasPermission.value && autoSync.value) {
+      _startListening();
+    }
+
+    _processPendingSms();
   }
 
   Future<void> checkPermission() async {
     hasPermission.value = await smsService.requestPermission();
+    if (hasPermission.value && autoSync.value) {
+      _startListening();
+    }
+  }
+
+  void _startListening() {
+    _smsSubscription?.cancel();
+    _smsSubscription = AndroidSMSReader.observeIncomingMessages().listen(
+      (message) async {
+        if (!autoSync.value) return;
+        await processSms(message.body, message.address);
+      },
+      onError: (e) {
+        // ponytail: listener may fail on older devices, manual scan still works
+      },
+    );
+  }
+
+  Future<void> _processPendingSms() async {
+    try {
+      final pending = await _channel.invokeListMethod<String>('getPendingSms') ?? [];
+      if (pending.isEmpty || !autoSync.value) return;
+
+      for (final entry in pending) {
+        final parts = entry.split('||');
+        if (parts.length >= 2) {
+          await processSms(parts[1], parts[0]);
+        }
+      }
+    } catch (_) {}
   }
 
   Future<void> readSms() async {
@@ -30,11 +87,13 @@ class SmsController extends GetxController {
     }
 
     isScanning.value = true;
-    // ponytail: uses android_sms_reader package for actual SMS reading
     try {
-      final smsMessages = await _fetchSmsMessages();
+      final smsMessages = await AndroidSMSReader.fetchMessages(
+        type: AndroidSMSType.inbox,
+        count: 100,
+      );
       for (final sms in smsMessages) {
-        await processSms(sms['body'] as String, sms['sender'] as String);
+        await processSms(sms.body, sms.address);
       }
     } catch (e) {
       Get.snackbar('Error', 'Failed to read SMS: $e');
@@ -49,7 +108,6 @@ class SmsController extends GetxController {
     final amount = parsed['amount'] as double;
     if (amount <= 0) return;
 
-    // ponytail: skip duplicates by reference number
     if (parsed['referenceNumber'] != null) {
       final existing = await db.getTransactions();
       if (existing.any((t) => t.referenceNumber == parsed['referenceNumber'])) {
@@ -70,9 +128,24 @@ class SmsController extends GetxController {
     processedCount.value++;
   }
 
-  void toggleAutoSync() {
+  Future<void> toggleAutoSync() async {
     autoSync.value = !autoSync.value;
-    // ponytail: persist setting via UserSettingsModel when available
+
+    if (autoSync.value && hasPermission.value) {
+      _startListening();
+    } else {
+      _smsSubscription?.cancel();
+    }
+
+    try {
+      final profileCtrl = Get.find<ProfileController>();
+      final s = profileCtrl.settings.value;
+      if (s != null) {
+        s.smsSyncEnabled = autoSync.value;
+        await Get.find<DatabaseService>().saveSettings(s);
+        profileCtrl.settings.refresh();
+      }
+    } catch (_) {}
   }
 
   String _mapCategory(String type) {
@@ -86,24 +159,7 @@ class SmsController extends GetxController {
       case 'emi':
         return 'Miscellaneous';
       default:
-        // ponytail: AI categorization via GroqService can be added later
         return 'Miscellaneous';
-    }
-  }
-
-  Future<List<Map<String, dynamic>>> _fetchSmsMessages() async {
-    try {
-      final messages = await AndroidSMSReader.fetchMessages(
-        type: AndroidSMSType.inbox,
-        count: 100,
-      );
-      return messages.map((m) => {
-        'body': m.body,
-        'sender': m.address,
-      }).toList();
-    } catch (e) {
-      print('Error fetching SMS: $e');
-      return [];
     }
   }
 }

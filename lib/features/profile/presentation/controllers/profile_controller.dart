@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pai_so/core/models/user_settings_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
+import 'package:pai_so/features/sms_reader/presentation/controllers/sms_controller.dart';
 
 class ProfileController extends GetxController {
   final DatabaseService _db = Get.find();
@@ -73,6 +74,15 @@ class ProfileController extends GetxController {
     s.smsSyncEnabled = !s.smsSyncEnabled;
     await _db.saveSettings(s);
     settings.refresh();
+    try {
+      final smsCtrl = Get.find<SmsController>();
+      if (s.smsSyncEnabled) {
+        smsCtrl.autoSync.value = true;
+        smsCtrl.checkPermission();
+      } else {
+        smsCtrl.autoSync.value = false;
+      }
+    } catch (_) {}
   }
 
   void logout() {

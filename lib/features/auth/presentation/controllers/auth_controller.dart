@@ -44,7 +44,6 @@ class AuthController extends GetxController {
   Future<void> checkAuth() async {
     final settings = await _db.getSettings();
     if (settings == null || !settings.onboardingComplete) {
-      Get.offAllNamed('/onboarding');
       return;
     }
     if (settings.biometricEnabled) {

@@ -19,6 +19,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
   final _merchantCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   final _tagsCtrl = TextEditingController();
+  final _dateCtrl = TextEditingController();
 
   String _category = AppConstants.categories.first;
   String _type = AppConstants.transactionTypes.first;
@@ -41,6 +42,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       _paymentMethod = t.paymentMethod ?? AppConstants.paymentMethods.first;
       _date = t.date;
     }
+    _dateCtrl.text = '${_date.day}/${_date.month}/${_date.year}';
   }
 
   @override
@@ -49,92 +51,154 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     _merchantCtrl.dispose();
     _notesCtrl.dispose();
     _tagsCtrl.dispose();
+    _dateCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(_isEditing ? 'Edit Transaction' : 'Add Transaction')),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            TextFormField(
-              controller: _amountCtrl,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Amount',
-                prefixText: '\u20B9 ',
-                border: OutlineInputBorder(),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Transaction Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _amountCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Amount',
+                        prefixText: '\u20B9 ',
+                      ),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Enter amount';
+                        if (double.tryParse(v) == null) return 'Invalid amount';
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: _category,
+                      decoration: const InputDecoration(labelText: 'Category'),
+                      items: [
+                        ...Get.find<TransactionController>().allCategories.map(
+                              (c) => DropdownMenuItem(value: c, child: Text(c)),
+                            ),
+                        const DropdownMenuItem(
+                          value: '__add_custom__',
+                          child: Row(
+                            children: [
+                              Icon(Icons.add_rounded, size: 18),
+                              SizedBox(width: 8),
+                              Text('Add Custom'),
+                            ],
+                          ),
+                        ),
+                      ],
+                      onChanged: (v) {
+                        if (v == '__add_custom__') {
+                          _addCustomCategory();
+                        } else {
+                          setState(() => _category = v!);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _dateCtrl,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        labelText: 'Date',
+                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 20, color: cs.primary),
+                      ),
+                      onTap: _pickDate,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: _type,
+                      decoration: const InputDecoration(labelText: 'Type'),
+                      items: [
+                        ...Get.find<TransactionController>().allTransactionTypes.map(
+                              (t) => DropdownMenuItem(value: t, child: Text(t)),
+                            ),
+                        const DropdownMenuItem(
+                          value: '__add_custom_type__',
+                          child: Row(
+                            children: [
+                              Icon(Icons.add_rounded, size: 18),
+                              SizedBox(width: 8),
+                              Text('Add Custom'),
+                            ],
+                          ),
+                        ),
+                      ],
+                      onChanged: (v) {
+                        if (v == '__add_custom_type__') {
+                          _addCustomType();
+                        } else {
+                          setState(() => _type = v!);
+                        }
+                      },
+                    ),
+                  ],
+                ),
               ),
-              validator: (v) {
-                if (v == null || v.isEmpty) return 'Enter amount';
-                if (double.tryParse(v) == null) return 'Invalid amount';
-                return null;
-              },
             ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _category,
-              decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
-              items: AppConstants.categories
-                  .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                  .toList(),
-              onChanged: (v) => setState(() => _category = v!),
-            ),
-            const SizedBox(height: 16),
-            InkWell(
-              onTap: _pickDate,
-              child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Date', border: OutlineInputBorder()),
-                child: Text('${_date.day}/${_date.month}/${_date.year}'),
-              ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _type,
-              decoration: const InputDecoration(labelText: 'Type', border: OutlineInputBorder()),
-              items: AppConstants.transactionTypes
-                  .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                  .toList(),
-              onChanged: (v) => setState(() => _type = v!),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _merchantCtrl,
-              decoration: const InputDecoration(labelText: 'Merchant', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _notesCtrl,
-              maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Notes', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              value: _paymentMethod,
-              decoration: const InputDecoration(labelText: 'Payment Method', border: OutlineInputBorder()),
-              items: AppConstants.paymentMethods
-                  .map((m) => DropdownMenuItem(value: m, child: Text(m)))
-                  .toList(),
-              onChanged: (v) => setState(() => _paymentMethod = v!),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _tagsCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Tags',
-                hintText: 'Comma separated',
-                border: OutlineInputBorder(),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Additional Info', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _merchantCtrl,
+                      decoration: const InputDecoration(labelText: 'Merchant'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _notesCtrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(labelText: 'Notes'),
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      value: _paymentMethod,
+                      decoration: const InputDecoration(labelText: 'Payment Method'),
+                      items: AppConstants.paymentMethods
+                          .map((m) => DropdownMenuItem(value: m, child: Text(m)))
+                          .toList(),
+                      onChanged: (v) => setState(() => _paymentMethod = v!),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _tagsCtrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Tags',
+                        hintText: 'Comma separated',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.save),
-              label: Text(_isEditing ? 'Update' : 'Save'),
+              label: Text(_isEditing ? 'Update Transaction' : 'Save Transaction'),
             ),
           ],
         ),
@@ -149,7 +213,52 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
       firstDate: DateTime(2020),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) {
+      setState(() {
+        _date = picked;
+        _dateCtrl.text = '${picked.day}/${picked.month}/${picked.year}';
+      });
+    }
+  }
+
+  Future<void> _addCustomCategory() async {
+    final ctrl = TextEditingController();
+    final name = await Get.defaultDialog<String>(
+      title: 'Add Category',
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Category name', hintText: 'e.g. Subscriptions'),
+      ),
+      textConfirm: 'Add',
+      textCancel: 'Cancel',
+      onConfirm: () => Get.back(result: ctrl.text.trim()),
+    );
+    if (name != null && name.isNotEmpty) {
+      await Get.find<TransactionController>().addCustomCategory(name);
+      setState(() => _category = name);
+    }
+    ctrl.dispose();
+  }
+
+  Future<void> _addCustomType() async {
+    final ctrl = TextEditingController();
+    final name = await Get.defaultDialog<String>(
+      title: 'Add Transaction Type',
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Type name', hintText: 'e.g. loan'),
+      ),
+      textConfirm: 'Add',
+      textCancel: 'Cancel',
+      onConfirm: () => Get.back(result: ctrl.text.trim()),
+    );
+    if (name != null && name.isNotEmpty) {
+      await Get.find<TransactionController>().addCustomTransactionType(name);
+      setState(() => _type = name);
+    }
+    ctrl.dispose();
   }
 
   void _save() {
