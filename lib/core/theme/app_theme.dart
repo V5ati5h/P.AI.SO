@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppTheme {
   static const _seed = Color(0xFF1A365D);
@@ -22,9 +23,27 @@ class AppTheme {
   }
 
   static ThemeData _build(ColorScheme cs) {
+    final baseTextTheme = cs.brightness == Brightness.dark
+        ? ThemeData.dark().textTheme
+        : ThemeData.light().textTheme;
+
     return ThemeData(
       useMaterial3: true,
       colorScheme: cs,
+      scaffoldBackgroundColor: cs.surface,
+      textTheme: GoogleFonts.interTextTheme(
+        baseTextTheme.copyWith(
+          displayLarge: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          displayMedium: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          displaySmall: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          headlineLarge: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          headlineMedium: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          headlineSmall: GoogleFonts.sora(fontWeight: FontWeight.bold),
+          titleLarge: GoogleFonts.sora(fontWeight: FontWeight.bold, fontSize: 18),
+          titleMedium: GoogleFonts.sora(fontWeight: FontWeight.w600, fontSize: 16),
+          titleSmall: GoogleFonts.sora(fontWeight: FontWeight.w600, fontSize: 14),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,
@@ -32,6 +51,11 @@ class AppTheme {
         backgroundColor: cs.surface,
         foregroundColor: cs.onSurface,
         surfaceTintColor: Colors.transparent,
+        titleTextStyle: GoogleFonts.sora(
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          color: cs.onSurface,
+        ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -42,7 +66,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: cs.surfaceContainerHigh,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

@@ -43,6 +43,14 @@ class _OnboardingPageState extends State<OnboardingPage> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _authCtrl.checkAuth();
+    });
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();

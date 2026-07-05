@@ -7,9 +7,16 @@ class ExpensePieChart extends StatelessWidget {
   const ExpensePieChart({super.key});
 
   static const _colors = [
-    Colors.red, Colors.blue, Colors.green, Colors.orange,
-    Colors.purple, Colors.teal, Colors.pink, Colors.amber,
-    Colors.indigo, Colors.cyan, Colors.brown, Colors.grey,
+    Color(0xFF4F46E5), // Indigo
+    Color(0xFF10B981), // Emerald
+    Color(0xFFF59E0B), // Amber
+    Color(0xFFEF4444), // Red
+    Color(0xFF06B6D4), // Cyan
+    Color(0xFF8B5CF6), // Purple
+    Color(0xFFEC4899), // Pink
+    Color(0xFF14B8A6), // Teal
+    Color(0xFFF97316), // Orange
+    Color(0xFF3B82F6), // Blue
   ];
 
   @override
@@ -19,11 +26,11 @@ class ExpensePieChart extends StatelessWidget {
       future: ctrl.getExpenseBreakdown(),
       builder: (_, snap) {
         if (!snap.hasData || snap.data!.isEmpty) {
-          return const Center(child: Text('No data'));
+          return _buildEmptyState(context);
         }
         final data = snap.data!;
         final total = data.values.fold(0.0, (a, b) => a + b);
-        if (total == 0) return const Center(child: Text('No expenses'));
+        if (total == 0) return _buildEmptyState(context);
 
         return Row(
           children: [
@@ -46,19 +53,31 @@ class ExpensePieChart extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 16),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: data.entries.toList().asMap().entries.map((e) {
                 final i = e.key;
                 final entry = e.value;
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(width: 10, height: 10, color: _colors[i % _colors.length]),
-                      const SizedBox(width: 4),
-                      Text('${entry.key} (${(entry.value / total * 100).toStringAsFixed(0)}%)', style: const TextStyle(fontSize: 11)),
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: _colors[i % _colors.length],
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${entry.key} (${(entry.value / total * 100).toStringAsFixed(0)}%)',
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                      ),
                     ],
                   ),
                 );
@@ -67,6 +86,30 @@ class ExpensePieChart extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.pie_chart_outline_rounded,
+            size: 48,
+            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No expense data for this month',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -24,35 +24,46 @@ class AnalyticsPage extends GetView<AnalyticsController> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: cs.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.chevron_left),
-                        onPressed: () {
-                          if (m > 1) controller.setMonth(m - 1);
-                          else { controller.setMonth(12); controller.setYear(y - 1); }
-                        },
-                      ),
-                      Text('${_monthName(m)} $y', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right),
-                        onPressed: () {
-                          if (m < 12) controller.setMonth(m + 1);
-                          else { controller.setMonth(1); controller.setYear(y + 1); }
-                        },
-                      ),
-                    ],
+                child: Card(
+                  color: cs.surfaceContainerHigh,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.chevron_left),
+                          onPressed: () {
+                            if (m > 1) {
+                              controller.setMonth(m - 1);
+                            } else {
+                              controller.setMonth(12);
+                              controller.setYear(y - 1);
+                            }
+                          },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text('${_monthName(m)} $y', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: () {
+                            if (m < 12) {
+                              controller.setMonth(m + 1);
+                            } else {
+                              controller.setMonth(1);
+                              controller.setYear(y + 1);
+                            }
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text('Expense Breakdown', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
               const SizedBox(height: 8),
               Card(
@@ -61,7 +72,7 @@ class AnalyticsPage extends GetView<AnalyticsController> {
                   child: SizedBox(height: 220, child: ExpensePieChart()),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text('Monthly Spending', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
               const SizedBox(height: 8),
               Card(
@@ -70,7 +81,7 @@ class AnalyticsPage extends GetView<AnalyticsController> {
                   child: SizedBox(height: 220, child: MonthlyBarChart()),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text('Income vs Expense', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
               const SizedBox(height: 8),
               FutureBuilder<Map<String, double>>(
@@ -85,11 +96,10 @@ class AnalyticsPage extends GetView<AnalyticsController> {
                   final ratio = income > 0 ? (expense / income).clamp(0.0, 1.0) : 0.0;
                   return Card(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: 8),
                           Row(
                             children: [
                               Expanded(child: _statTile('Income', income, cs.primary, Icons.trending_up)),
@@ -97,7 +107,7 @@ class AnalyticsPage extends GetView<AnalyticsController> {
                               Expanded(child: _statTile('Expense', expense, cs.error, Icons.trending_down)),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 20),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: LinearProgressIndicator(
@@ -125,27 +135,31 @@ class AnalyticsPage extends GetView<AnalyticsController> {
 
   Widget _statTile(String label, double amount, Color color, IconData icon) {
     final theme = Theme.of(Get.context!);
+    final cs = theme.colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
+        color: color.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 2),
-              Text('₹${amount.toStringAsFixed(0)}', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: color)),
+              Text(label, style: theme.textTheme.labelMedium?.copyWith(color: cs.onSurfaceVariant)),
+              Icon(icon, color: color, size: 20),
             ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '₹${amount.toStringAsFixed(0)}',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
         ],
       ),

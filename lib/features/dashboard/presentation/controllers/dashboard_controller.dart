@@ -39,7 +39,7 @@ class DashboardController extends GetxController {
     upcomingBills.value = await _db.getUpcomingReminders();
 
     final all = await _db.getTransactions();
-    recentTransactions.value = all.take(5).toList();
+    recentTransactions.value = all.take(10).toList();
 
     await calculateHealthScore();
 

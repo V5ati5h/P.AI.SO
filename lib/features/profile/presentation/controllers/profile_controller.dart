@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pai_so/core/models/user_settings_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
@@ -38,6 +39,7 @@ class ProfileController extends GetxController {
     if (s == null) return;
     s.themeMode = mode;
     await _db.saveSettings(s);
+    Get.changeThemeMode(mode == 'dark' ? ThemeMode.dark : ThemeMode.light);
     settings.refresh();
   }
 

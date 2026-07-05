@@ -46,34 +46,42 @@ class AiChatPage extends GetView<AIController> {
             child: Obx(() {
               if (controller.messages.length <= 1) {
                 return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(colors: [cs.primary.withValues(alpha: 0.15), cs.tertiary.withValues(alpha: 0.15)]),
-                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              colors: [cs.primary.withValues(alpha: 0.15), cs.tertiary.withValues(alpha: 0.15)],
+                            ),
+                            shape: BoxShape.circle,
                           ),
-                          child: Icon(Icons.auto_awesome, size: 48, color: cs.primary),
+                          child: Icon(Icons.auto_awesome_rounded, size: 56, color: cs.primary),
                         ),
                         const SizedBox(height: 24),
-                        Text('Ask me anything about your finances!', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                        const SizedBox(height: 12),
-                        Text('Try: "How much did I spend this month?" or "Give me a savings tip"',
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                            textAlign: TextAlign.center),
-                        const SizedBox(height: 24),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.center,
+                        Text(
+                          'Financial AI Assistant',
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Ask me anything about your budgets, income, investments, or general spending habits!',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                        ),
+                        const SizedBox(height: 32),
+                        Column(
                           children: [
-                            _suggestionChip(cs, 'How much did I spend this month?', inputCtrl, send),
-                            _suggestionChip(cs, 'Give me a savings tip', inputCtrl, send),
-                            _suggestionChip(cs, 'Analyze my spending', inputCtrl, send),
+                            _suggestionCard(cs, 'How much did I spend this month?', inputCtrl, send),
+                            _suggestionCard(cs, 'Give me a monthly savings tip', inputCtrl, send),
+                            _suggestionCard(cs, 'Analyze my spending categories', inputCtrl, send),
                           ],
                         ),
                       ],
@@ -83,7 +91,7 @@ class AiChatPage extends GetView<AIController> {
               }
               return ListView.builder(
                 controller: scrollCtrl,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 itemCount: controller.messages.length + (controller.isLoading.value ? 1 : 0),
                 itemBuilder: (_, i) {
                   if (i == controller.messages.length) {
@@ -93,17 +101,32 @@ class AiChatPage extends GetView<AIController> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
-                              color: cs.surfaceContainerHighest,
+                              color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(16).copyWith(bottomLeft: const Radius.circular(4)),
+                              border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.2)),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary)),
-                                const SizedBox(width: 8),
-                                Text('Thinking...', style: TextStyle(color: cs.onSurfaceVariant)),
+                                SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: cs.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'AI is thinking...',
+                                  style: TextStyle(
+                                    color: cs.onSurfaceVariant,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -113,40 +136,67 @@ class AiChatPage extends GetView<AIController> {
                   }
                   final msg = controller.messages[i];
                   final isUser = msg['role'] == 'user';
-                  final isFirst = msg['role'] == 'assistant' && i == 1;
+                  final isFirst = msg['role'] == 'assistant' && i == 0;
                   return Align(
                     alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
-                      margin: const EdgeInsets.only(bottom: 8),
+                      margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: isUser ? cs.primaryContainer : cs.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(18).copyWith(
-                          bottomRight: isUser ? const Radius.circular(4) : null,
-                          bottomLeft: !isUser ? const Radius.circular(4) : null,
+                        gradient: isUser
+                            ? LinearGradient(
+                                colors: [cs.primary, cs.primary.withValues(alpha: 0.85)],
+                              )
+                            : null,
+                        color: isUser ? null : cs.surfaceContainerHigh,
+                        borderRadius: BorderRadius.circular(16).copyWith(
+                          bottomRight: isUser ? const Radius.circular(2) : null,
+                          bottomLeft: !isUser ? const Radius.circular(2) : null,
                         ),
+                        border: isUser
+                            ? null
+                            : Border.all(color: cs.outlineVariant.withValues(alpha: 0.15)),
                         boxShadow: [
-                          BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2)),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
                         ],
                       ),
-                      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+                      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           if (!isUser && !isFirst)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 4),
+                              padding: const EdgeInsets.only(bottom: 6),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.auto_awesome, size: 12, color: cs.primary),
+                                  Icon(Icons.auto_awesome_rounded, size: 12, color: cs.primary),
                                   const SizedBox(width: 4),
-                                  Text('AI', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: cs.primary)),
+                                  Text(
+                                    'AI ASSISTANT',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: cs.primary,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          Text(msg['content'] ?? '', style: TextStyle(color: isUser ? cs.onPrimaryContainer : cs.onSurface)),
+                          Text(
+                            msg['content'] ?? '',
+                            style: TextStyle(
+                              color: isUser ? cs.onPrimary : cs.onSurface,
+                              fontSize: 15,
+                              height: 1.35,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -156,10 +206,10 @@ class AiChatPage extends GetView<AIController> {
             }),
           ),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             decoration: BoxDecoration(
               color: cs.surface,
-              border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3))),
+              border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
             ),
             child: SafeArea(
               top: false,
@@ -169,11 +219,14 @@ class AiChatPage extends GetView<AIController> {
                     child: TextField(
                       controller: inputCtrl,
                       decoration: InputDecoration(
-                        hintText: 'Type a message...',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(24)),
+                        hintText: 'Type your message...',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         filled: true,
-                        fillColor: cs.surfaceContainerHighest,
+                        fillColor: cs.surfaceContainerHigh,
                       ),
                       textInputAction: TextInputAction.send,
                       onSubmitted: (_) => send(),
@@ -181,16 +234,17 @@ class AiChatPage extends GetView<AIController> {
                       minLines: 1,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Material(
                     color: cs.primary,
-                    borderRadius: BorderRadius.circular(24),
+                    shape: const CircleBorder(),
+                    elevation: 1,
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(24),
+                      customBorder: const CircleBorder(),
                       onTap: send,
                       child: Container(
                         padding: const EdgeInsets.all(12),
-                        child: Icon(Icons.arrow_upward, color: cs.onPrimary, size: 20),
+                        child: Icon(Icons.send_rounded, color: cs.onPrimary, size: 20),
                       ),
                     ),
                   ),
@@ -203,14 +257,40 @@ class AiChatPage extends GetView<AIController> {
     );
   }
 
-  Widget _suggestionChip(ColorScheme cs, String text, TextEditingController ctrl, VoidCallback send) {
-    return ActionChip(
-      label: Text(text, style: const TextStyle(fontSize: 12)),
-      onPressed: () {
-        ctrl.text = text;
-        send();
-      },
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+  Widget _suggestionCard(ColorScheme cs, String text, TextEditingController ctrl, VoidCallback send) {
+    final theme = Theme.of(Get.context!);
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 8),
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          alignment: Alignment.centerLeft,
+          side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+        onPressed: () {
+          ctrl.text = text;
+          send();
+        },
+        child: Row(
+          children: [
+            Icon(Icons.chat_bubble_outline_rounded, size: 16, color: cs.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Icon(Icons.arrow_forward_ios_rounded, size: 12, color: cs.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 }

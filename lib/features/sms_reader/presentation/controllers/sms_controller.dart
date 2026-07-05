@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:android_sms_reader/android_sms_reader.dart';
 import 'package:pai_so/core/models/transaction_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
 import 'package:pai_so/core/services/sms_service.dart';
@@ -91,8 +92,18 @@ class SmsController extends GetxController {
   }
 
   Future<List<Map<String, dynamic>>> _fetchSmsMessages() async {
-    // ponytail: actual SMS fetch via platform channel
-    // This is a stub; integrate with android_sms_reader package
-    return [];
+    try {
+      final messages = await AndroidSMSReader.fetchMessages(
+        type: AndroidSMSType.inbox,
+        count: 100,
+      );
+      return messages.map((m) => {
+        'body': m.body,
+        'sender': m.address,
+      }).toList();
+    } catch (e) {
+      print('Error fetching SMS: $e');
+      return [];
+    }
   }
 }

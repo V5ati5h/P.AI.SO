@@ -19,99 +19,116 @@ class ProfilePage extends GetView<ProfileController> {
         final s = controller.settings.value;
         if (s == null) return const Center(child: CircularProgressIndicator());
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 36,
-                      backgroundColor: cs.primaryContainer,
-                      child: Text(s.name.isNotEmpty ? s.name[0].toUpperCase() : '?',
-                          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: cs.onPrimaryContainer)),
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [cs.primary.withValues(alpha: 0.1), cs.secondary.withValues(alpha: 0.05)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.2)),
+              ),
+              child: Column(
+                children: [
+                  CircleAvatar(
+                    radius: 40,
+                    backgroundColor: cs.primaryContainer,
+                    child: Text(
+                      s.name.isNotEmpty ? s.name[0].toUpperCase() : '?',
+                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: cs.onPrimaryContainer),
                     ),
-                    const SizedBox(height: 12),
-                    Text(s.name.isNotEmpty ? s.name : 'User', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text('${s.currency} ${Formatters.currency(s.monthlyIncome)} / month',
-                        style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    s.name.isNotEmpty ? s.name : 'User',
+                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${s.currency} ${Formatters.currency(s.monthlyIncome)} / month',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant, fontWeight: FontWeight.w500),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _quickStat(cs, Icons.account_balance_wallet, 'Income', Formatters.currency(s.monthlyIncome), cs.primary),
-                    _quickStat(cs, Icons.savings, 'Budget', Formatters.currency(s.monthlyBudget), cs.tertiary),
-                    _quickStat(cs, Icons.calendar_today, 'Salary Day', '${s.salaryDay}', cs.secondary),
-                  ],
-                ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(child: _quickStat(cs, Icons.account_balance_wallet_rounded, 'Income', Formatters.currency(s.monthlyIncome), cs.primary)),
+                const SizedBox(width: 8),
+                Expanded(child: _quickStat(cs, Icons.savings_rounded, 'Budget', Formatters.currency(s.monthlyBudget), cs.tertiary)),
+                const SizedBox(width: 8),
+                Expanded(child: _quickStat(cs, Icons.calendar_today_rounded, 'Salary Day', '${s.salaryDay}', cs.secondary)),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Text(
+              'Settings',
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: cs.onSurfaceVariant,
+                letterSpacing: 0.5,
               ),
             ),
-            const SizedBox(height: 24),
-            Text('Settings', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Card(
               child: Column(
                 children: [
                   ListTile(
                     leading: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.edit, color: cs.onPrimaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.edit_rounded, color: cs.onPrimaryContainer, size: 20),
                     ),
-                    title: const Text('Edit Profile'),
-                    trailing: const Icon(Icons.chevron_right),
+                    title: const Text('Edit Profile', style: TextStyle(fontWeight: FontWeight.w500)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => Get.to(() => const EditProfilePage())?.then((_) => controller.loadSettings()),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
                   SwitchListTile(
                     secondary: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.dark_mode, color: cs.onSecondaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.dark_mode_rounded, color: cs.onSecondaryContainer, size: 20),
                     ),
-                    title: const Text('Dark Theme'),
+                    title: const Text('Dark Theme', style: TextStyle(fontWeight: FontWeight.w500)),
                     value: s.themeMode == 'dark',
                     onChanged: (v) => controller.updateTheme(v ? 'dark' : 'light'),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
                   SwitchListTile(
                     secondary: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.fingerprint, color: cs.onTertiaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.fingerprint_rounded, color: cs.onTertiaryContainer, size: 20),
                     ),
-                    title: const Text('Biometric Lock'),
+                    title: const Text('Biometric Lock', style: TextStyle(fontWeight: FontWeight.w500)),
                     value: s.biometricEnabled,
                     onChanged: (_) => controller.toggleBiometric(),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
                   SwitchListTile(
                     secondary: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.notifications, color: cs.onPrimaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.primaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.notifications_rounded, color: cs.onPrimaryContainer, size: 20),
                     ),
-                    title: const Text('Notifications'),
+                    title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.w500)),
                     value: s.notificationsEnabled,
                     onChanged: (_) => controller.toggleNotifications(),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
                   SwitchListTile(
                     secondary: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.sms, color: cs.onSecondaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.sms_rounded, color: cs.onSecondaryContainer, size: 20),
                     ),
-                    title: const Text('SMS Sync'),
+                    title: const Text('SMS Sync', style: TextStyle(fontWeight: FontWeight.w500)),
                     value: s.smsSyncEnabled,
                     onChanged: (_) => controller.toggleSmsSync(),
                   ),
@@ -125,40 +142,49 @@ class ProfilePage extends GetView<ProfileController> {
                   ListTile(
                     leading: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.key, color: cs.onTertiaryContainer, size: 20),
+                      decoration: BoxDecoration(color: cs.tertiaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.key_rounded, color: cs.onTertiaryContainer, size: 20),
                     ),
-                    title: const Text('Groq API Key'),
+                    title: const Text('Groq API Key', style: TextStyle(fontWeight: FontWeight.w500)),
                     subtitle: Text(s.groqApiKey != null && s.groqApiKey!.isNotEmpty ? '•' * 16 : 'Not set'),
-                    trailing: const Icon(Icons.edit),
+                    trailing: const Icon(Icons.edit_rounded),
                     onTap: () => _showApiKeyDialog(context),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
                   ListTile(
                     leading: Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
-                      child: const Icon(Icons.info, size: 20),
+                      decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
+                      child: const Icon(Icons.info_outline_rounded, size: 20),
                     ),
-                    title: const Text('About'),
+                    title: const Text('About', style: TextStyle(fontWeight: FontWeight.w500)),
                     subtitle: const Text('P.AI.SO v1.0.0'),
-                    onTap: () => Get.defaultDialog(title: 'About', content: const Text('P.AI.SO - Personal AI Spending Organizer')),
+                    onTap: () => Get.defaultDialog(
+                      title: 'About',
+                      middleText: 'P.AI.SO - Personal AI Spending Organizer',
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.logout),
+                icon: const Icon(Icons.logout_rounded),
                 label: const Text('Logout'),
-                style: OutlinedButton.styleFrom(foregroundColor: cs.error, side: BorderSide(color: cs.error.withValues(alpha: 0.4))),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  foregroundColor: cs.error,
+                  side: BorderSide(color: cs.error.withValues(alpha: 0.3)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 onPressed: () => Get.defaultDialog(
                   title: 'Logout',
-                  middleText: 'Are you sure?',
+                  middleText: 'Are you sure you want to logout?',
                   textConfirm: 'Logout',
                   confirmTextColor: cs.onError,
+                  buttonColor: cs.error,
                   onConfirm: () => controller.logout(),
                 ),
               ),
@@ -171,17 +197,35 @@ class ProfilePage extends GetView<ProfileController> {
   }
 
   Widget _quickStat(ColorScheme cs, IconData icon, String label, String value, Color color) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(8)),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        const SizedBox(height: 8),
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-        Text(label, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
-      ],
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.15), width: 1),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(label, style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant, fontWeight: FontWeight.w500)),
+        ],
+      ),
     );
   }
 

@@ -25,7 +25,7 @@ class SmsService {
     return status.isGranted;
   }
 
-  bool hasPermission() => Permission.sms.status.isGranted as bool;
+  Future<bool> hasPermission() async => await Permission.sms.isGranted;
 
   // ponytail: basic regex-based SMS parser. Extend patterns for more banks.
   Map<String, dynamic>? parseSms(String body, String sender) {

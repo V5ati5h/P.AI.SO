@@ -25,6 +25,7 @@ class TransactionListPage extends GetView<TransactionController> {
           Obx(() {
             if (controller.isMultiSelectMode.value) {
               return Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
                     icon: const Icon(Icons.label_outline),
@@ -44,6 +45,7 @@ class TransactionListPage extends GetView<TransactionController> {
               );
             }
             return Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   icon: const Icon(Icons.search),
@@ -75,28 +77,49 @@ class TransactionListPage extends GetView<TransactionController> {
             if (controller.filteredTransactions.isEmpty) {
               return Expanded(
                 child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(20),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_rounded,
+                            size: 64,
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
-                        child: Icon(Icons.receipt_long, size: 48, color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
-                      ),
-                      const SizedBox(height: 16),
-                      Text('No transactions', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text('Add your first transaction to get started', style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                      const SizedBox(height: 16),
-                      FilledButton.tonalIcon(
-                        onPressed: () => Get.to(() => const AddTransactionPage()),
-                        icon: const Icon(Icons.add, size: 18),
-                        label: const Text('Add Transaction'),
-                      ),
-                    ],
+                        const SizedBox(height: 24),
+                        Text(
+                          'No Transactions Found',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 40),
+                          child: Text(
+                            'Try adjusting your filters or search terms, or add a manual transaction now.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        FilledButton.icon(
+                          onPressed: () => Get.to(() => const AddTransactionPage()),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Transaction'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
