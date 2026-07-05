@@ -15,14 +15,14 @@ class AuthController extends GetxController {
   RxBool isBiometricAvailable = false.obs;
   RxBool isBiometricEnabled = false.obs;
   RxBool isLoading = false.obs;
+  RxBool isCheckingAuth = true.obs;
 
   @override
   void onInit() {
     super.onInit();
-    _checkBiometrics();
   }
 
-  Future<void> _checkBiometrics() async {
+  Future<void> ensureBiometricsReady() async {
     try {
       isBiometricAvailable.value =
           await _auth.canCheckBiometrics || await _auth.isDeviceSupported();
@@ -42,39 +42,67 @@ class AuthController extends GetxController {
   }
 
   Future<void> checkAuth() async {
-    final settings = await _db.getSettings();
-    if (settings == null || !settings.onboardingComplete) {
-      return;
-    }
-    if (settings.biometricEnabled) {
-      final authed = await authenticateBiometric();
-      if (authed) {
-        Get.offAllNamed('/home');
+    isCheckingAuth.value = true;
+    try {
+      final settings = await _db.getSettings();
+      if (settings == null || !settings.onboardingComplete) {
+        isCheckingAuth.value = false;
         return;
       }
-      // ponytail: fall through to PIN if biometric fails
+      if (settings.biometricEnabled) {
+        final authed = await authenticateBiometric();
+        if (authed) {
+          Get.offAllNamed('/home');
+          isCheckingAuth.value = false;
+          return;
+        }
+      }
+      final storedPin = await _readPin();
+      if (storedPin != null) {
+        Get.offAllNamed('/pin-lock');
+      } else {
+        Get.offAllNamed('/home');
+      }
+    } finally {
+      isCheckingAuth.value = false;
     }
-    final pin = await _secure.read(key: _pinKey);
-    if (pin != null) {
-      Get.offAllNamed('/pin-lock');
-    } else {
-      Get.offAllNamed('/home');
-    }
+  }
+
+  Future<String?> _readPin() async {
+    try {
+      final secure = await _secure.read(key: _pinKey);
+      if (secure != null) return secure;
+    } catch (_) {}
+    try {
+      final s = await _db.getSettings();
+      if (s?.pin != null && s!.pin!.isNotEmpty) return s.pin;
+    } catch (_) {}
+    return null;
   }
 
   Future<bool> hasPin() async {
-    final pin = await _secure.read(key: _pinKey);
-    return pin != null;
+    return (await _readPin()) != null;
   }
 
   Future<void> setPin(String pin) async {
-    await _secure.write(key: _pinKey, value: pin);
+    try {
+      await _secure.write(key: _pinKey, value: pin);
+    } catch (_) {}
+    try {
+      var s = await _db.getSettings();
+      if (s != null) {
+        s.pin = pin;
+        await _db.saveSettings(s);
+      }
+    } catch (_) {}
   }
 
   Future<bool> verifyPin(String pin) async {
-    final stored = await _secure.read(key: _pinKey);
+    final stored = await _readPin();
     return stored == pin;
   }
+
+  Future<UserSettingsModel?> getExistingSettings() => _db.getSettings();
 
   Future<bool> requestSmsPermission() async {
     final status = await Permission.sms.request();
@@ -86,11 +114,45 @@ class AuthController extends GetxController {
     return status.isGranted;
   }
 
-  Future<void> completeSetup(UserSettingsModel settings) async {
+  Future<void> completeSetup({
+    String? name,
+    String? currency,
+    double? monthlyIncome,
+    int? salaryDay,
+    double? monthlyBudget,
+    bool? smsSyncEnabled,
+    bool? biometricEnabled,
+    bool? notificationsEnabled,
+  }) async {
     isLoading.value = true;
     try {
-      settings.onboardingComplete = true;
-      await _db.saveSettings(settings);
+      final existingPin = await _readPin();
+      var s = await _db.getSettings();
+      if (s == null) {
+        s = UserSettingsModel(
+          name: name ?? '',
+          currency: currency ?? 'INR',
+          monthlyIncome: monthlyIncome ?? 0,
+          salaryDay: salaryDay ?? 1,
+          monthlyBudget: monthlyBudget ?? 0,
+          smsSyncEnabled: smsSyncEnabled ?? false,
+          biometricEnabled: biometricEnabled ?? false,
+          notificationsEnabled: notificationsEnabled ?? true,
+          onboardingComplete: true,
+          pin: existingPin,
+        );
+      } else {
+        if (name != null) s.name = name;
+        if (currency != null) s.currency = currency;
+        if (monthlyIncome != null) s.monthlyIncome = monthlyIncome;
+        if (salaryDay != null) s.salaryDay = salaryDay;
+        if (monthlyBudget != null) s.monthlyBudget = monthlyBudget;
+        if (smsSyncEnabled != null) s.smsSyncEnabled = smsSyncEnabled;
+        if (biometricEnabled != null) s.biometricEnabled = biometricEnabled;
+        if (notificationsEnabled != null) s.notificationsEnabled = notificationsEnabled;
+        s.onboardingComplete = true;
+      }
+      await _db.saveSettings(s);
       Get.offAllNamed('/home');
     } finally {
       isLoading.value = false;

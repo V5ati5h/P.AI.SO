@@ -84,7 +84,7 @@ An AI-powered personal finance management platform built with Flutter. Automatic
 ### 11. AI Financial Assistant (Groq)
 - **Function calling** — AI can query transactions, budgets, income, investments, reminders, and create transactions on your behalf
 - **8 tools**: get_financial_summary, get_transactions, get_analytics, create_transaction, get_budgets, get_income, get_investments, get_reminders
-- **Model selector** — switch between 8 free models (llama, gemma, qwen, openai/gpt-oss) from the chat app bar
+- **Model selector** — switch between 6 models (llama, qwen, openai/gpt-oss, llama-4-scout) from the chat input bar
 - **Markdown rendering** — responses render headings, tables, code blocks, lists
 - **Chat history** — messages persisted in SQLite, survives app restarts
 - Clear history option

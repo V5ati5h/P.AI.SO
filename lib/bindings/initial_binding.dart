@@ -3,6 +3,7 @@ import '../core/services/database_service.dart';
 import '../core/services/groq_service.dart';
 import '../core/services/notification_service.dart';
 import '../core/services/sms_service.dart';
+import '../features/auth/presentation/controllers/auth_controller.dart';
 import '../features/dashboard/presentation/controllers/dashboard_controller.dart';
 import '../features/transactions/presentation/controllers/transaction_controller.dart';
 import '../features/analytics/presentation/controllers/analytics_controller.dart';
@@ -17,6 +18,7 @@ class InitialBinding extends Bindings {
     Get.put(GroqService(), permanent: true);
     Get.put(NotificationService(), permanent: true);
     Get.put(SmsService(), permanent: true);
+    Get.put(AuthController(), permanent: true);
     Get.put(DashboardController(), permanent: true);
     Get.put(TransactionController(), permanent: true);
     Get.put(AnalyticsController(), permanent: true);

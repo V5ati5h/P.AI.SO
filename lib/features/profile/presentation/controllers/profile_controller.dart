@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:pai_so/core/models/user_settings_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
 import 'package:pai_so/core/services/groq_service.dart';
+import 'package:pai_so/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:pai_so/features/sms_reader/presentation/controllers/sms_controller.dart';
 
 class ProfileController extends GetxController {
@@ -18,10 +19,6 @@ class ProfileController extends GetxController {
 
   Future<void> loadSettings() async {
     settings.value = await _db.getSettings();
-    if (settings.value == null) {
-      settings.value = UserSettingsModel();
-      await _db.saveSettings(settings.value!);
-    }
   }
 
   Future<void> updateProfile({String? name, String? currency, double? monthlyIncome, int? salaryDay, double? monthlyBudget}) async {
@@ -48,9 +45,25 @@ class ProfileController extends GetxController {
   Future<void> toggleBiometric() async {
     final s = settings.value;
     if (s == null) return;
-    s.biometricEnabled = !s.biometricEnabled;
-    await _db.saveSettings(s);
-    settings.refresh();
+    final authCtrl = Get.find<AuthController>();
+    if (s.biometricEnabled) {
+      s.biometricEnabled = false;
+      await _db.saveSettings(s);
+      settings.refresh();
+    } else {
+      if (!authCtrl.isBiometricAvailable.value) {
+        Get.snackbar('Not Available', 'Biometric authentication is not available on this device.');
+        return;
+      }
+      final authed = await authCtrl.authenticateBiometric();
+      if (authed) {
+        s.biometricEnabled = true;
+        await _db.saveSettings(s);
+        settings.refresh();
+      } else {
+        Get.snackbar('Biometric', 'Authentication failed. Try again.');
+      }
+    }
   }
 
   Future<void> toggleNotifications() async {

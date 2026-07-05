@@ -21,6 +21,38 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
   final _tagsCtrl = TextEditingController();
   final _dateCtrl = TextEditingController();
 
+  static const _categoryIcons = {
+    'Food': Icons.restaurant,
+    'Grocery': Icons.shopping_cart,
+    'Rent': Icons.home,
+    'Transport': Icons.directions_bus,
+    'Shopping': Icons.shopping_bag,
+    'Entertainment': Icons.movie,
+    'Healthcare': Icons.medical_services,
+    'Utilities': Icons.flash_on,
+    'Travel': Icons.flight,
+    'Education': Icons.school,
+    'Investment': Icons.trending_up,
+    'Salary': Icons.account_balance,
+    'Miscellaneous': Icons.category,
+  };
+
+  static const _categoryColors = {
+    'Food': Color(0xFFE53935),
+    'Grocery': Color(0xFF8E24AA),
+    'Rent': Color(0xFF1E88E5),
+    'Transport': Color(0xFF43A047),
+    'Shopping': Color(0xFFFB8C00),
+    'Entertainment': Color(0xFF00ACC1),
+    'Healthcare': Color(0xFFD81B60),
+    'Utilities': Color(0xFF6D4C41),
+    'Travel': Color(0xFF3949AB),
+    'Education': Color(0xFF00897B),
+    'Investment': Color(0xFF7CB342),
+    'Salary': Color(0xFF2E7D32),
+    'Miscellaneous': Color(0xFF757575),
+  };
+
   String _category = AppConstants.categories.first;
   String _type = AppConstants.transactionTypes.first;
   String _paymentMethod = AppConstants.paymentMethods.first;
@@ -87,32 +119,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                       },
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      value: _category,
-                      decoration: const InputDecoration(labelText: 'Category'),
-                      items: [
-                        ...Get.find<TransactionController>().allCategories.map(
-                              (c) => DropdownMenuItem(value: c, child: Text(c)),
-                            ),
-                        const DropdownMenuItem(
-                          value: '__add_custom__',
-                          child: Row(
-                            children: [
-                              Icon(Icons.add_rounded, size: 18),
-                              SizedBox(width: 8),
-                              Text('Add Custom'),
-                            ],
-                          ),
-                        ),
-                      ],
-                      onChanged: (v) {
-                        if (v == '__add_custom__') {
-                          _addCustomCategory();
-                        } else {
-                          setState(() => _category = v!);
-                        }
-                      },
-                    ),
+                    _buildCategoryDropdown(cs),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _dateCtrl,
@@ -124,32 +131,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                       onTap: _pickDate,
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      value: _type,
-                      decoration: const InputDecoration(labelText: 'Type'),
-                      items: [
-                        ...Get.find<TransactionController>().allTransactionTypes.map(
-                              (t) => DropdownMenuItem(value: t, child: Text(t)),
-                            ),
-                        const DropdownMenuItem(
-                          value: '__add_custom_type__',
-                          child: Row(
-                            children: [
-                              Icon(Icons.add_rounded, size: 18),
-                              SizedBox(width: 8),
-                              Text('Add Custom'),
-                            ],
-                          ),
-                        ),
-                      ],
-                      onChanged: (v) {
-                        if (v == '__add_custom_type__') {
-                          _addCustomType();
-                        } else {
-                          setState(() => _type = v!);
-                        }
-                      },
-                    ),
+                    _buildTypeDropdown(cs),
                   ],
                 ),
               ),
@@ -203,6 +185,128 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildCategoryDropdown(ColorScheme cs) {
+    final cats = Get.find<TransactionController>().allCategories;
+    return DropdownButtonFormField<String>(
+      value: _category,
+      decoration: InputDecoration(
+        labelText: 'Category',
+        prefixIcon: Container(
+          margin: const EdgeInsets.only(left: 4),
+          child: Icon(_categoryIcons[_category] ?? Icons.category,
+              color: _categoryColors[_category] ?? cs.primary, size: 20),
+        ),
+      ),
+      isExpanded: true,
+      items: [
+        ...cats.map((c) => DropdownMenuItem(
+              value: c,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: (_categoryColors[c] ?? Colors.grey).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(_categoryIcons[c] ?? Icons.category,
+                        size: 16, color: _categoryColors[c] ?? Colors.grey),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(c, style: const TextStyle(fontSize: 14)),
+                ],
+              ),
+            )),
+        const DropdownMenuItem(
+          value: '__add_custom__',
+          child: Row(
+            children: [
+              Icon(Icons.add_rounded, size: 18),
+              SizedBox(width: 10),
+              Text('Add Custom', style: TextStyle(fontSize: 14)),
+            ],
+          ),
+        ),
+      ],
+      onChanged: (v) {
+        if (v == '__add_custom__') {
+          _addCustomCategory();
+        } else {
+          setState(() => _category = v!);
+        }
+      },
+    );
+  }
+
+  Widget _buildTypeDropdown(ColorScheme cs) {
+    const _typeIcons = {
+      'debit': Icons.arrow_upward,
+      'credit': Icons.arrow_downward,
+      'salary': Icons.account_balance,
+      'refund': Icons.replay,
+      'investment': Icons.trending_up,
+      'emi': Icons.calendar_month,
+    };
+    const _typeColors = {
+      'debit': Color(0xFFE53935),
+      'credit': Color(0xFF43A047),
+      'salary': Color(0xFF2E7D32),
+      'refund': Color(0xFFFB8C00),
+      'investment': Color(0xFF7CB342),
+      'emi': Color(0xFF6D4C41),
+    };
+    final types = Get.find<TransactionController>().allTransactionTypes;
+    return DropdownButtonFormField<String>(
+      value: _type,
+      decoration: InputDecoration(
+        labelText: 'Type',
+        prefixIcon: Container(
+          margin: const EdgeInsets.only(left: 4),
+          child: Icon(_typeIcons[_type] ?? Icons.swap_horiz,
+              color: _typeColors[_type] ?? cs.primary, size: 20),
+        ),
+      ),
+      isExpanded: true,
+      items: [
+        ...types.map((t) => DropdownMenuItem(
+              value: t,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: (_typeColors[t] ?? Colors.grey).withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(_typeIcons[t] ?? Icons.swap_horiz,
+                        size: 16, color: _typeColors[t] ?? Colors.grey),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(t, style: const TextStyle(fontSize: 14)),
+                ],
+              ),
+            )),
+        const DropdownMenuItem(
+          value: '__add_custom_type__',
+          child: Row(
+            children: [
+              Icon(Icons.add_rounded, size: 18),
+              SizedBox(width: 10),
+              Text('Add Custom', style: TextStyle(fontSize: 14)),
+            ],
+          ),
+        ),
+      ],
+      onChanged: (v) {
+        if (v == '__add_custom_type__') {
+          _addCustomType();
+        } else {
+          setState(() => _type = v!);
+        }
+      },
     );
   }
 
@@ -265,7 +369,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     if (!_formKey.currentState!.validate()) return;
     final ctrl = Get.find<TransactionController>();
     final tx = TransactionModel(
-      id: widget.transaction?.id ?? 0,
+      id: widget.transaction?.id,
       amount: double.parse(_amountCtrl.text),
       date: _date,
       category: _category,

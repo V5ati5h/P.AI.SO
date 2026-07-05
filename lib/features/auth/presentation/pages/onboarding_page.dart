@@ -11,7 +11,7 @@ class OnboardingPage extends StatefulWidget {
 
 class _OnboardingPageState extends State<OnboardingPage> {
   final _controller = PageController();
-  final _authCtrl = Get.put(AuthController());
+  final _authCtrl = Get.find<AuthController>();
   int _currentPage = 0;
 
   final _pages = const [
@@ -44,7 +44,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _authCtrl.ensureBiometricsReady();
       _authCtrl.checkAuth();
     });
   }
@@ -57,7 +58,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   void _onNext() {
     if (_currentPage < _pages.length - 1) {
-      _controller.nextPage(duration: 300.milliseconds, curve: Curves.easeInOut);
+      _controller.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
     } else {
       Get.toNamed('/setup-wizard');
     }
@@ -66,63 +67,79 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _currentPage < _pages.length - 1
-                    ? () => Get.toNamed('/setup-wizard')
-                    : null,
-                child: const Text('Skip'),
-              ),
+    return Obx(() {
+      if (_authCtrl.isCheckingAuth.value) {
+        return Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: theme.colorScheme.primary),
+                const SizedBox(height: 16),
+                Text('P.AI.SO', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold)),
+              ],
             ),
-            Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: _pages.length,
-                onPageChanged: (i) => setState(() => _currentPage = i),
-                itemBuilder: (_, i) => _pages[i],
+          ),
+        );
+      }
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _currentPage < _pages.length - 1
+                      ? () => Get.toNamed('/setup-wizard')
+                      : null,
+                  child: const Text('Skip'),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Row(
-                    children: List.generate(
-                      _pages.length,
-                      (i) => Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        width: _currentPage == i ? 24 : 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: _currentPage == i
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant,
-                          borderRadius: BorderRadius.circular(4),
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: _pages.length,
+                  onPageChanged: (i) => setState(() => _currentPage = i),
+                  itemBuilder: (_, i) => _pages[i],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  children: [
+                    Row(
+                      children: List.generate(
+                        _pages.length,
+                        (i) => Container(
+                          margin: const EdgeInsets.only(right: 8),
+                          width: _currentPage == i ? 24 : 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _currentPage == i
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.outlineVariant,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const Spacer(),
-                  FilledButton(
-                    onPressed: _onNext,
-                    child: Text(
-                      _currentPage < _pages.length - 1 ? 'Next' : 'Get Started',
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: _onNext,
+                      child: Text(
+                        _currentPage < _pages.length - 1 ? 'Next' : 'Get Started',
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
+                    const SizedBox(width: 8),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 32),
-          ],
+              const SizedBox(height: 32),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 

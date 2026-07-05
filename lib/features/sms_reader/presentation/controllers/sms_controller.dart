@@ -35,8 +35,8 @@ class SmsController extends GetxController {
     hasPermission.value = await smsService.hasPermission();
 
     try {
-      final s = Get.find<ProfileController>().settings.value;
-      autoSync.value = s?.smsSyncEnabled ?? false;
+      final settings = await db.getSettings();
+      autoSync.value = settings?.smsSyncEnabled ?? false;
     } catch (_) {}
 
     if (hasPermission.value && autoSync.value) {

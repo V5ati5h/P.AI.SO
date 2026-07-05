@@ -121,17 +121,6 @@ class ProfilePage extends GetView<ProfileController> {
                     value: s.notificationsEnabled,
                     onChanged: (_) => controller.toggleNotifications(),
                   ),
-                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
-                  SwitchListTile(
-                    secondary: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(10)),
-                      child: Icon(Icons.sms_rounded, color: cs.onSecondaryContainer, size: 20),
-                    ),
-                    title: const Text('SMS Sync', style: TextStyle(fontWeight: FontWeight.w500)),
-                    value: s.smsSyncEnabled,
-                    onChanged: (_) => controller.toggleSmsSync(),
-                  ),
                 ],
               ),
             ),

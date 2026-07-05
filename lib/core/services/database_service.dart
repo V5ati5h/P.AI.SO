@@ -18,14 +18,17 @@ class DatabaseService {
   Future<Database> _init() async {
     final dbPath = await getDatabasesPath();
     final path = '$dbPath/paiso.db';
-    return openDatabase(path, version: 4, onCreate: _createTables, onUpgrade: _onUpgrade);
+    return openDatabase(path, version: 5, onCreate: _createTables, onUpgrade: _onUpgrade);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    for (final t in ['transactions', 'budgets', 'incomes', 'investments', 'reminders', 'user_settings', 'chat_messages']) {
-      await db.execute('DROP TABLE IF EXISTS $t');
+    if (oldVersion < 5) {
+      for (final col in ['pin']) {
+        try {
+          await db.execute('ALTER TABLE user_settings ADD COLUMN $col TEXT');
+        } catch (_) {}
+      }
     }
-    await _createTables(db, newVersion);
   }
 
   Future<void> _createTables(Database db, int version) async {
@@ -109,6 +112,7 @@ class DatabaseService {
         themeMode TEXT NOT NULL DEFAULT 'system',
         notificationsEnabled INTEGER NOT NULL DEFAULT 1,
         onboardingComplete INTEGER NOT NULL DEFAULT 0,
+        pin TEXT,
         customCategories TEXT,
         customTransactionTypes TEXT,
         createdAt TEXT NOT NULL
@@ -334,7 +338,7 @@ class DatabaseService {
   // User settings
   Future<UserSettingsModel?> getSettings() async {
     final db = await database;
-    final rows = await db.query('user_settings', limit: 1);
+    final rows = await db.query('user_settings', orderBy: 'id DESC', limit: 1);
     if (rows.isEmpty) return null;
     return UserSettingsModel.fromMap(rows.first);
   }

@@ -46,7 +46,6 @@ class AiChatPage extends GetView<AIController> {
           ],
         ),
         actions: [
-          _ModelSelector(),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded),
             tooltip: 'Clear history',
@@ -250,41 +249,53 @@ class AiChatPage extends GetView<AIController> {
 
   Widget _buildInputBar(BuildContext context, ColorScheme cs, TextEditingController inputCtrl, VoidCallback send) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
       decoration: BoxDecoration(
         color: cs.surface,
         border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
       ),
       child: SafeArea(
         top: false,
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: TextField(
-                controller: inputCtrl,
-                decoration: InputDecoration(
-                  hintText: 'Type your message...',
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                ),
-                textInputAction: TextInputAction.send,
-                onSubmitted: (_) => send(),
-                maxLines: 4,
-                minLines: 1,
-              ),
+            Row(
+              children: [
+                _ModelSelector(),
+                const Spacer(),
+              ],
             ),
-            const SizedBox(width: 10),
-            Material(
-              color: cs.primary,
-              shape: const CircleBorder(),
-              elevation: 1,
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: send,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(Icons.send_rounded, color: cs.onPrimary, size: 20),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: inputCtrl,
+                    decoration: InputDecoration(
+                      hintText: 'Type your message...',
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    ),
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: (_) => send(),
+                    maxLines: 4,
+                    minLines: 1,
+                  ),
                 ),
-              ),
+                const SizedBox(width: 10),
+                Material(
+                  color: cs.primary,
+                  shape: const CircleBorder(),
+                  elevation: 1,
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: send,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(Icons.send_rounded, color: cs.onPrimary, size: 20),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -326,15 +337,14 @@ class AiChatPage extends GetView<AIController> {
 }
 
 class _ModelSelector extends StatelessWidget {
+  // ponytail: current models from https://console.groq.com/docs/models (2026)
   static const models = [
     'llama-3.3-70b-versatile',
     'llama-3.1-8b-instant',
-    'llama3-70b-8192',
-    'llama3-8b-8192',
-    'gemma2-9b-it',
-    'qwen/qwen3-32b',
     'openai/gpt-oss-120b',
     'openai/gpt-oss-20b',
+    'qwen/qwen3-32b',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
   ];
 
   @override

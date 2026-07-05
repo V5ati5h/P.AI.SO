@@ -12,6 +12,7 @@ class UserSettingsModel {
   String themeMode;
   bool notificationsEnabled;
   bool onboardingComplete;
+  String? pin;
   List<String> customCategories;
   List<String> customTransactionTypes;
   DateTime createdAt;
@@ -30,6 +31,7 @@ class UserSettingsModel {
     this.themeMode = 'system',
     this.notificationsEnabled = true,
     this.onboardingComplete = false,
+    this.pin,
     List<String>? customCategories,
     List<String>? customTransactionTypes,
     DateTime? createdAt,
@@ -51,6 +53,7 @@ class UserSettingsModel {
         'themeMode': themeMode,
         'notificationsEnabled': notificationsEnabled ? 1 : 0,
         'onboardingComplete': onboardingComplete ? 1 : 0,
+        'pin': pin,
         'customCategories': customCategories.isEmpty ? null : customCategories.join(','),
         'customTransactionTypes': customTransactionTypes.isEmpty ? null : customTransactionTypes.join(','),
         'createdAt': createdAt.toIso8601String(),
@@ -70,6 +73,7 @@ class UserSettingsModel {
         themeMode: m['themeMode'] as String? ?? 'system',
         notificationsEnabled: (m['notificationsEnabled'] as int?) != 0,
         onboardingComplete: (m['onboardingComplete'] as int?) == 1,
+        pin: m['pin'] as String?,
         customCategories: (m['customCategories'] as String?)
                 ?.split(',')
                 .where((c) => c.isNotEmpty)
