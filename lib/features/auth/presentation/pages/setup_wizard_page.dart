@@ -160,86 +160,13 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Set Up Your Profile')),
+      appBar: AppBar(
+        title: const Text('Set Up Your Profile'),
+        elevation: 0,
+      ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: Row(
-              children: List.generate(_steps.length, (i) {
-                final done = i < _currentStep;
-                final isCurrent = i == _currentStep;
-                final label = _steps[i];
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: i <= _currentStep ? () => _pageCtrl.jumpToPage(i) : null,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            if (i > 0)
-                              Expanded(
-                                child: Container(
-                                  height: 2,
-                                  decoration: BoxDecoration(
-                                    color: done ? cs.primary : cs.outlineVariant.withValues(alpha: 0.4),
-                                    borderRadius: BorderRadius.circular(1),
-                                  ),
-                                ),
-                              ),
-                            Container(
-                              width: 28,
-                              height: 28,
-                              decoration: BoxDecoration(
-                                color: isCurrent
-                                    ? cs.primary
-                                    : done
-                                        ? cs.primary
-                                        : Colors.transparent,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isCurrent || done
-                                      ? cs.primary
-                                      : cs.outlineVariant,
-                                  width: 2,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: done
-                                  ? Icon(Icons.check_rounded,
-                                      size: 15, color: cs.onPrimary)
-                                  : Text(
-                                      '${i + 1}',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: isCurrent
-                                            ? cs.onPrimary
-                                            : cs.onSurfaceVariant,
-                                      ),
-                                    ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
-                            color: isCurrent || done
-                                ? cs.onSurface
-                                : cs.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
+          _buildStepIndicator(cs, theme),
           Expanded(
             child: Form(
               key: _formKey,
@@ -261,31 +188,137 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     );
   }
 
+  Widget _buildStepIndicator(ColorScheme cs, ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        border: Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
+      ),
+      child: Row(
+        children: List.generate(_steps.length, (index) {
+          final isCompleted = index < _currentStep;
+          final isActive = index == _currentStep;
+          final isLast = index == _steps.length - 1;
+
+          return Expanded(
+            child: Row(
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: isActive
+                        ? cs.primary
+                        : isCompleted
+                            ? cs.primary.withValues(alpha: 0.1)
+                            : cs.surfaceContainerHighest.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: isActive
+                          ? cs.primary
+                          : isCompleted
+                              ? cs.primary.withValues(alpha: 0.2)
+                              : cs.outlineVariant.withValues(alpha: 0.2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isCompleted)
+                        Icon(Icons.check_circle_rounded, size: 14, color: cs.primary)
+                      else
+                        Container(
+                          width: 14,
+                          height: 14,
+                          decoration: BoxDecoration(
+                            color: isActive ? cs.onPrimary : cs.onSurfaceVariant.withValues(alpha: 0.3),
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '${index + 1}',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.bold,
+                              color: isActive ? cs.primary : cs.surface,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(width: 6),
+                      Text(
+                        _steps[index],
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: isActive || isCompleted ? FontWeight.bold : FontWeight.w500,
+                          color: isActive
+                              ? cs.onPrimary
+                              : isCompleted
+                                  ? cs.primary
+                                  : cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      height: 2,
+                      margin: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                        color: isCompleted
+                            ? cs.primary
+                            : cs.outlineVariant.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(1),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
   Widget _buildProfileStep(ThemeData theme, ColorScheme cs) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: cs.primaryContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(Icons.person_outline, size: 18, color: cs.onPrimaryContainer),
+                      child: Icon(Icons.person_outline, size: 20, color: cs.onPrimaryContainer),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Personal Info', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Personal Profile', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                          Text(
+                            'Customize your base settings and currency.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 TextFormField(
                   controller: _nameCtrl,
                   decoration: const InputDecoration(
@@ -314,6 +347,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                   decoration: const InputDecoration(
                     labelText: 'Monthly Income',
                     prefixIcon: Icon(Icons.trending_up),
+                    prefixText: '₹ ',
                   ),
                   keyboardType: TextInputType.number,
                   validator: (v) =>
@@ -337,6 +371,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                   decoration: const InputDecoration(
                     labelText: 'Monthly Budget',
                     prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                    prefixText: '₹ ',
                   ),
                   keyboardType: TextInputType.number,
                   validator: (v) =>
@@ -358,44 +393,50 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: cs.tertiaryContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(Icons.shield_outlined, size: 18, color: cs.onTertiaryContainer),
+                      child: Icon(Icons.shield_outlined, size: 20, color: cs.onTertiaryContainer),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Permissions', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Permissions', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                          Text(
+                            'Enable auto-importing and notification alerts.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Grant permissions to enable auto-import and reminders',
-                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 _permissionTile(
                   cs: cs,
                   icon: Icons.sms_outlined,
                   title: 'SMS Access',
-                  subtitle: 'Auto-import transactions from bank SMS',
+                  subtitle: 'Auto-import transactions from bank SMS messages',
                   granted: _smsGranted,
                   onRequest: _requestSms,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _permissionTile(
                   cs: cs,
                   icon: Icons.notifications_outlined,
                   title: 'Notifications',
-                  subtitle: 'Get bill reminders and alerts',
+                  subtitle: 'Receive warnings and upcoming bill reminders',
                   granted: _notificationGranted,
                   onRequest: _requestNotification,
                 ),
@@ -416,37 +457,58 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
     required VoidCallback onRequest,
   }) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(12),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: granted ? cs.primaryContainer : cs.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 20, color: granted ? cs.onPrimaryContainer : cs.onSurfaceVariant),
+            child: Icon(icon, size: 22, color: granted ? cs.onPrimaryContainer : cs.onSurfaceVariant),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                const SizedBox(height: 2),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant, height: 1.2)),
               ],
             ),
           ),
-          FilledButton.tonalIcon(
-            onPressed: granted ? null : onRequest,
-            icon: Icon(granted ? Icons.check_circle_rounded : Icons.arrow_forward_rounded, size: 16),
-            label: Text(granted ? 'Granted' : 'Enable'),
-          ),
+          const SizedBox(width: 8),
+          granted
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_circle_rounded, size: 14, color: cs.primary),
+                      const SizedBox(width: 4),
+                      Text('Active', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: cs.primary)),
+                    ],
+                  ),
+                )
+              : FilledButton.tonal(
+                  onPressed: onRequest,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text('Enable'),
+                ),
         ],
       ),
     );
@@ -458,36 +520,42 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
       children: [
         Card(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: cs.secondaryContainer,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: Icon(Icons.lock_outline, size: 18, color: cs.onSecondaryContainer),
+                      child: Icon(Icons.lock_outline, size: 20, color: cs.onSecondaryContainer),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Security', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('App Security', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                          Text(
+                            'Control how P.AI.SO is unlocked.',
+                            style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Secure your app with biometric unlock, PIN, or both',
-                  style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 20),
                 Obx(() {
                   if (!_authCtrl.isBiometricAvailable.value) return const SizedBox.shrink();
                   return SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Enable Biometric'),
-                    subtitle: const Text('Unlock with fingerprint or face'),
+                    title: const Text('Biometric Lock', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    subtitle: const Text('Unlock using fingerprint or face'),
                     value: _authCtrl.isBiometricEnabled.value,
                     onChanged: _authCtrl.toggleBiometric,
                     secondary: Container(
@@ -502,8 +570,8 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                 }),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Enable PIN Lock'),
-                  subtitle: const Text('Secure app with a PIN code'),
+                  title: const Text('PIN Code Lock', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: const Text('Unlock using a 4-digit PIN'),
                   value: _pinEnabled,
                   onChanged: (v) => setState(() => _pinEnabled = v),
                   secondary: Container(
@@ -520,15 +588,15 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           ),
         ),
         if (_pinEnabled) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Text('Create Your PIN', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 20),
-                  Text('Set PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  Text('Set PIN Code', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 16),
+                  Text('Enter Set PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                   const SizedBox(height: 8),
                   MaterialPinField(
                     pinController: _pinCtrl,
@@ -545,9 +613,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text('PIN must be 4 digits', style: TextStyle(color: cs.error, fontSize: 12)),
                     ),
-                  const SizedBox(height: 24),
-                  Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.3)),
                   const SizedBox(height: 20),
+                  const Divider(),
+                  const SizedBox(height: 16),
                   Text('Confirm PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
                   const SizedBox(height: 8),
                   MaterialPinField(
@@ -576,8 +644,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
 
   Widget _buildBottomBar(ColorScheme cs) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       decoration: BoxDecoration(
+        color: cs.surface,
         border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.2))),
       ),
       child: SafeArea(
@@ -587,6 +656,9 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
             if (_currentStep > 0)
               OutlinedButton(
                 onPressed: () => _pageCtrl.previousPage(duration: const Duration(milliseconds: 300), curve: Curves.easeInOut),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                ),
                 child: const Text('Back'),
               ),
             if (_currentStep > 0) const SizedBox(width: 12),
@@ -594,8 +666,11 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
               child: Obx(
                 () => FilledButton(
                   onPressed: _authCtrl.isLoading.value ? null : _next,
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
                   child: _authCtrl.isLoading.value
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                       : Text(_currentStep < 2 ? 'Next' : 'Complete Setup'),
                 ),
               ),

@@ -99,18 +99,31 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
           children: [
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Transaction Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.receipt_long_outlined, size: 18, color: cs.onPrimaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Transaction Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: cs.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     TextFormField(
                       controller: _amountCtrl,
                       keyboardType: TextInputType.number,
                       decoration: const InputDecoration(
                         labelText: 'Amount',
-                        prefixText: '\u20B9 ',
+                        prefixIcon: Icon(Icons.currency_rupee_rounded),
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Enter amount';
@@ -126,7 +139,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                       readOnly: true,
                       decoration: InputDecoration(
                         labelText: 'Date',
-                        suffixIcon: Icon(Icons.calendar_today_rounded, size: 20, color: cs.primary),
+                        prefixIcon: const Icon(Icons.calendar_today_rounded),
+                        suffixIcon: Icon(Icons.arrow_drop_down_rounded, color: cs.primary),
                       ),
                       onTap: _pickDate,
                     ),
@@ -136,29 +150,51 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Additional Info', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: cs.secondaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.info_outline_rounded, size: 18, color: cs.onSecondaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Additional Info', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold, color: cs.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
                     TextFormField(
                       controller: _merchantCtrl,
-                      decoration: const InputDecoration(labelText: 'Merchant'),
+                      decoration: const InputDecoration(
+                        labelText: 'Merchant',
+                        prefixIcon: Icon(Icons.storefront_outlined),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _notesCtrl,
                       maxLines: 3,
-                      decoration: const InputDecoration(labelText: 'Notes'),
+                      decoration: const InputDecoration(
+                        labelText: 'Notes',
+                        prefixIcon: Icon(Icons.notes_rounded),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: _paymentMethod,
-                      decoration: const InputDecoration(labelText: 'Payment Method'),
+                      decoration: const InputDecoration(
+                        labelText: 'Payment Method',
+                        prefixIcon: Icon(Icons.payment_rounded),
+                      ),
                       items: AppConstants.paymentMethods
                           .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                           .toList(),
@@ -170,6 +206,7 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
                       decoration: const InputDecoration(
                         labelText: 'Tags',
                         hintText: 'Comma separated',
+                        prefixIcon: Icon(Icons.local_offer_outlined),
                       ),
                     ),
                   ],
@@ -179,7 +216,10 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: _save,
-              icon: const Icon(Icons.save),
+              icon: const Icon(Icons.check_circle_rounded),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
               label: Text(_isEditing ? 'Update Transaction' : 'Save Transaction'),
             ),
           ],

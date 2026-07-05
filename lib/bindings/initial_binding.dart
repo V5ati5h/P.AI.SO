@@ -10,6 +10,7 @@ import '../features/analytics/presentation/controllers/analytics_controller.dart
 import '../features/ai_assistant/presentation/controllers/ai_controller.dart';
 import '../features/profile/presentation/controllers/profile_controller.dart';
 import '../features/sms_reader/presentation/controllers/sms_controller.dart';
+import '../features/reminders/presentation/controllers/reminder_controller.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -25,5 +26,6 @@ class InitialBinding extends Bindings {
     Get.put(AIController(), permanent: true);
     Get.put(ProfileController(), permanent: true);
     Get.put(SmsController(), permanent: true);
+    Get.put(ReminderController(), permanent: true);
   }
 }

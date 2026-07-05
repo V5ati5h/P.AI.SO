@@ -82,38 +82,66 @@ class TransactionTile extends StatelessWidget {
       },
       onDismissed: (_) => onDelete?.call(),
       child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           leading: CircleAvatar(
-            backgroundColor: color.withValues(alpha: 0.15),
+            backgroundColor: color.withValues(alpha: 0.12),
             child: Icon(icon, color: color, size: 20),
           ),
           title: Text(
             transaction.merchant ?? transaction.category,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          subtitle: Text(Formatters.date(transaction.date)),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${_isCreditType ? '+' : '-'}${Formatters.currency(transaction.amount)}',
-                style: TextStyle(
-                  color: amountColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Text(
+                    Formatters.date(transaction.date),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                  ),
+                  if (transaction.merchant != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 3,
+                      height: 3,
+                      decoration: BoxDecoration(color: cs.onSurfaceVariant.withValues(alpha: 0.5), shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      transaction.category,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ],
               ),
-              if (transaction.notes != null)
+              if (transaction.notes != null && transaction.notes!.isNotEmpty) ...[
+                const SizedBox(height: 2),
                 Text(
                   transaction.notes!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: cs.onSurfaceVariant.withValues(alpha: 0.7),
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
+              ],
             ],
+          ),
+          trailing: Text(
+            '${_isCreditType ? '+' : '-'}${Formatters.currency(transaction.amount)}',
+            style: TextStyle(
+              color: amountColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
           ),
           selected: isSelected,
           selectedTileColor: Theme.of(context).colorScheme.primaryContainer,

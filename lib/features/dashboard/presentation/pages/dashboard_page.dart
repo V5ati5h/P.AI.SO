@@ -8,6 +8,12 @@ import 'package:pai_so/features/dashboard/presentation/controllers/dashboard_con
 import 'package:pai_so/features/dashboard/presentation/widgets/financial_summary_card.dart';
 import 'package:pai_so/features/dashboard/presentation/widgets/health_score_widget.dart';
 import 'package:pai_so/features/profile/presentation/pages/profile_page.dart';
+import 'package:pai_so/features/transactions/presentation/pages/add_transaction_page.dart';
+import 'package:pai_so/features/transactions/presentation/pages/transaction_list_page.dart';
+import 'package:pai_so/features/reminders/presentation/pages/add_reminder_page.dart';
+import 'package:pai_so/features/reminders/presentation/pages/reminder_page.dart';
+import 'package:pai_so/features/reminders/presentation/controllers/reminder_controller.dart';
+import 'package:pai_so/features/dashboard/presentation/controllers/home_controller.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -19,6 +25,7 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   late final DashboardController _ctrl = Get.find();
   late final AnalyticsController _analyticsCtrl = Get.find();
+  int _activeTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -56,64 +63,41 @@ class _DashboardPageState extends State<DashboardPage> {
                         const SizedBox(height: 16),
                         HealthScoreWidget(score: _ctrl.healthScore.value),
                         const SizedBox(height: 20),
-                        _sectionHeader(theme, 'Upcoming Bills', Icons.receipt_outlined),
-                        const SizedBox(height: 10),
-                        if (_ctrl.upcomingBills.isEmpty)
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Center(
-                                child: Text('No upcoming bills', style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                        Card(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          _tabButton(0, 'Recent Activity', Icons.swap_horiz_rounded),
+                                          const SizedBox(width: 8),
+                                          _tabButton(1, 'Upcoming Bills', Icons.receipt_outlined),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton.filledTonal(
+                                      icon: const Icon(Icons.add_rounded, size: 20),
+                                      onPressed: _onAddPressed,
+                                      tooltip: _activeTabIndex == 0 ? 'Add Transaction' : 'Add Upcoming Bill',
+                                      style: IconButton.styleFrom(
+                                        padding: const EdgeInsets.all(8),
+                                        minimumSize: const Size(36, 36),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                          )
-                        else
-                          Card(
-                            child: Column(
-                              children: _ctrl.upcomingBills.map((bill) => ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: cs.error.withValues(alpha: 0.1),
-                                  child: Icon(Icons.receipt_outlined, color: cs.error, size: 20),
-                                ),
-                                title: Text(bill.name, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                subtitle: Text(Formatters.date(bill.dueDate)),
-                                trailing: Text(Formatters.currency(bill.amount),
-                                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.error)),
-                              )).toList(),
-                            ),
+                              const Divider(height: 1),
+                              _activeTabIndex == 0 ? _buildActivityTab(cs, theme) : _buildUpcomingTab(cs, theme),
+                              _buildFooter(theme, cs),
+                            ],
                           ),
-                        const SizedBox(height: 20),
-                        _sectionHeader(theme, 'Recent Transactions', Icons.swap_horiz_rounded),
-                        const SizedBox(height: 10),
-                        if (_ctrl.recentTransactions.isEmpty)
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Center(
-                                child: Text('No transactions yet', style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-                              ),
-                            ),
-                          )
-                        else
-                          Card(
-                            child: Column(
-                              children: _ctrl.recentTransactions.map((tx) => ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: _txColor(tx.type, cs).withValues(alpha: 0.15),
-                                  child: Icon(_txIcon(tx.type), color: _txColor(tx.type, cs), size: 20),
-                                ),
-                                title: Text(tx.merchant ?? tx.category, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                subtitle: Text(Formatters.date(tx.date)),
-                                trailing: Text(
-                                  '${_txSign(tx.type)}${Formatters.currency(tx.amount)}',
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: _txColor(tx.type, cs),
-                                  ),
-                                ),
-                              )).toList(),
-                            ),
-                          ),
+                        ),
                         const SizedBox(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -306,4 +290,198 @@ class _DashboardPageState extends State<DashboardPage> {
   }
 
   String _txSign(String type) => (type == 'debit' || type == 'emi') ? '-' : '+';
+
+  Widget _tabButton(int index, String label, IconData icon) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isSelected = _activeTabIndex == index;
+    return GestureDetector(
+      onTap: () => setState(() => _activeTabIndex = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? cs.primaryContainer : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? cs.onPrimaryContainer : cs.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _onAddPressed() {
+    if (_activeTabIndex == 0) {
+      Get.to(() => const AddTransactionPage())?.then((_) => _ctrl.loadDashboard());
+    } else {
+      Get.to(() => const AddReminderPage())?.then((_) => _ctrl.loadDashboard());
+    }
+  }
+
+  Widget _buildActivityTab(ColorScheme cs, ThemeData theme) {
+    final txs = _ctrl.recentTransactions;
+    if (txs.isEmpty) {
+      return _emptyState('No transactions yet');
+    }
+    return Column(
+      children: txs.take(5).map((tx) => ListTile(
+        leading: CircleAvatar(
+          backgroundColor: _txColor(tx.type, cs).withValues(alpha: 0.12),
+          child: Icon(_txIcon(tx.type), color: _txColor(tx.type, cs), size: 18),
+        ),
+        title: Text(
+          tx.merchant ?? tx.category,
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          Formatters.date(tx.date),
+          style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        trailing: Text(
+          '${_txSign(tx.type)}${Formatters.currency(tx.amount)}',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: _txColor(tx.type, cs),
+            fontSize: 14,
+          ),
+        ),
+        onTap: () => Get.to(() => AddTransactionPage(transaction: tx))?.then((_) => _ctrl.loadDashboard()),
+      )).toList(),
+    );
+  }
+
+  Widget _buildUpcomingTab(ColorScheme cs, ThemeData theme) {
+    final bills = _ctrl.upcomingBills;
+    if (bills.isEmpty) {
+      return _emptyState('No upcoming bills');
+    }
+    return Column(
+      children: bills.take(5).map((bill) => ListTile(
+        leading: CircleAvatar(
+          backgroundColor: cs.error.withValues(alpha: 0.12),
+          child: Icon(Icons.receipt_outlined, color: cs.error, size: 18),
+        ),
+        title: Text(
+          bill.name,
+          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          'Due: ${Formatters.date(bill.dueDate)}',
+          style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              Formatters.currency(bill.amount),
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: cs.error,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              icon: Icon(Icons.check_circle_outline_rounded, color: cs.primary, size: 20),
+              onPressed: () async {
+                final reminderCtrl = Get.find<ReminderController>();
+                await reminderCtrl.markAsPaid(bill.id!);
+                await _ctrl.loadDashboard();
+                Get.snackbar(
+                  'Bill Paid',
+                  '${bill.name} marked as paid.',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: cs.primaryContainer,
+                  colorText: cs.onPrimaryContainer,
+                  margin: const EdgeInsets.all(16),
+                );
+              },
+              tooltip: 'Mark as Paid',
+              visualDensity: VisualDensity.compact,
+            ),
+          ],
+        ),
+      )).toList(),
+    );
+  }
+
+  Widget _emptyState(String text) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.info_outline_rounded,
+              size: 32,
+              color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter(ThemeData theme, ColorScheme cs) {
+    return Column(
+      children: [
+        const Divider(height: 1),
+        InkWell(
+          onTap: () {
+            if (_activeTabIndex == 0) {
+              try {
+                Get.find<HomeController>().goTo(1);
+              } catch (_) {
+                Get.to(() => const TransactionListPage());
+              }
+            } else {
+              Get.to(() => const ReminderPage())?.then((_) => _ctrl.loadDashboard());
+            }
+          },
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(14)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  _activeTabIndex == 0 ? 'View All Transactions' : 'View All Reminders',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: cs.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: cs.primary),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
