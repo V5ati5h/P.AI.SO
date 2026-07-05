@@ -523,74 +523,48 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
           const SizedBox(height: 12),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: cs.primaryContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(Icons.pin_rounded, size: 18, color: cs.onPrimaryContainer),
-                      ),
-                      const SizedBox(width: 10),
-                      Text('Create Your PIN', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Column(
-                      children: [
-                        Text('Set PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                        const SizedBox(height: 8),
-                        MaterialPinField(
-                          pinController: _pinCtrl,
-                          length: 4,
-                          onCompleted: (_) => setState(() => _pinError = false),
-                          theme: MaterialPinTheme(
-                            shape: MaterialPinShape.outlined,
-                            cellSize: const Size(52, 52),
-                            errorColor: _pinError ? cs.error : null,
-                          ),
-                        ),
-                        if (_pinError)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text('PIN must be 4 digits', style: TextStyle(color: cs.error, fontSize: 12)),
-                          ),
-                      ],
-                    ),
-                  ),
+                  Text('Create Your PIN', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 20),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: Column(
-                      children: [
-                        Text('Confirm PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                        const SizedBox(height: 8),
-                        MaterialPinField(
-                          pinController: _confirmPinCtrl,
-                          length: 4,
-                          onCompleted: (_) => setState(() => _pinMatchError = false),
-                          theme: MaterialPinTheme(
-                            shape: MaterialPinShape.outlined,
-                            cellSize: const Size(52, 52),
-                            errorColor: _pinMatchError ? cs.error : null,
-                          ),
-                        ),
-                        if (_pinMatchError)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text('PINs do not match', style: TextStyle(color: cs.error, fontSize: 12)),
-                          ),
-                      ],
+                  Text('Set PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(height: 8),
+                  MaterialPinField(
+                    pinController: _pinCtrl,
+                    length: 4,
+                    onCompleted: (_) => setState(() => _pinError = false),
+                    theme: MaterialPinTheme(
+                      shape: MaterialPinShape.outlined,
+                      cellSize: const Size(52, 52),
+                      errorColor: _pinError ? cs.error : null,
                     ),
                   ),
+                  if (_pinError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('PIN must be 4 digits', style: TextStyle(color: cs.error, fontSize: 12)),
+                    ),
+                  const SizedBox(height: 24),
+                  Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  const SizedBox(height: 20),
+                  Text('Confirm PIN', style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(height: 8),
+                  MaterialPinField(
+                    pinController: _confirmPinCtrl,
+                    length: 4,
+                    onCompleted: (_) => setState(() => _pinMatchError = false),
+                    theme: MaterialPinTheme(
+                      shape: MaterialPinShape.outlined,
+                      cellSize: const Size(52, 52),
+                      errorColor: _pinMatchError ? cs.error : null,
+                    ),
+                  ),
+                  if (_pinMatchError)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text('PINs do not match', style: TextStyle(color: cs.error, fontSize: 12)),
+                    ),
                 ],
               ),
             ),

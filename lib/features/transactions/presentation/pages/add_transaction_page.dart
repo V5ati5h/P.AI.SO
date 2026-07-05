@@ -192,13 +192,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     final cats = Get.find<TransactionController>().allCategories;
     return DropdownButtonFormField<String>(
       value: _category,
-      decoration: InputDecoration(
+      decoration: const InputDecoration(
         labelText: 'Category',
-        prefixIcon: Container(
-          margin: const EdgeInsets.only(left: 4),
-          child: Icon(_categoryIcons[_category] ?? Icons.category,
-              color: _categoryColors[_category] ?? cs.primary, size: 20),
-        ),
       ),
       isExpanded: true,
       items: [
@@ -261,13 +256,8 @@ class _AddTransactionPageState extends State<AddTransactionPage> {
     final types = Get.find<TransactionController>().allTransactionTypes;
     return DropdownButtonFormField<String>(
       value: _type,
-      decoration: InputDecoration(
+      decoration: const InputDecoration(
         labelText: 'Type',
-        prefixIcon: Container(
-          margin: const EdgeInsets.only(left: 4),
-          child: Icon(_typeIcons[_type] ?? Icons.swap_horiz,
-              color: _typeColors[_type] ?? cs.primary, size: 20),
-        ),
       ),
       isExpanded: true,
       items: [

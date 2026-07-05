@@ -3,6 +3,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:get/get.dart';
 import 'package:pai_so/core/services/database_service.dart';
 import 'package:pai_so/core/services/groq_service.dart';
+import 'package:pai_so/core/utils/formatters.dart';
 import '../controllers/ai_controller.dart';
 
 class AiChatPage extends GetView<AIController> {
@@ -30,28 +31,52 @@ class AiChatPage extends GetView<AIController> {
     return Scaffold(
       backgroundColor: cs.surface,
       appBar: AppBar(
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [cs.primary, cs.tertiary]),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
+        title: Obx(() {
+          final sid = controller.currentSessionId.value;
+          final session = controller.sessions.firstWhereOrNull((s) => s['id'] == sid);
+          return GestureDetector(
+            onTap: () => _showSessions(context),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [cs.primary, cs.tertiary]),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    session != null ? (session['title'] as String) : 'AI Assistant',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Icon(Icons.arrow_drop_down, size: 18, color: cs.onSurfaceVariant),
+              ],
             ),
-            const SizedBox(width: 10),
-            const Text('AI Assistant'),
-          ],
-        ),
+          );
+        }),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.add_rounded),
+            tooltip: 'New Chat',
+            onPressed: () => controller.newSession(),
+          ),
+          IconButton(
+            icon: const Icon(Icons.history_rounded),
+            tooltip: 'Chat History',
+            onPressed: () => _showSessions(context),
+          ),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded),
             tooltip: 'Clear history',
             onPressed: () => Get.defaultDialog(
               title: 'Clear History',
-              middleText: 'Delete all chat messages?',
+              middleText: 'Delete all messages in this chat?',
               textConfirm: 'Clear',
               confirmTextColor: cs.onError,
               onConfirm: () {
@@ -128,15 +153,9 @@ class AiChatPage extends GetView<AIController> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(
-                                  width: 14, height: 14,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary),
-                                ),
+                                SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: cs.primary)),
                                 const SizedBox(width: 10),
-                                Text(
-                                  'AI is thinking...',
-                                  style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500),
-                                ),
+                                Text('AI is thinking...', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w500)),
                               ],
                             ),
                           ),
@@ -162,6 +181,95 @@ class AiChatPage extends GetView<AIController> {
     );
   }
 
+  void _showSessions(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    Get.bottomSheet(
+      Container(
+        height: MediaQuery.of(context).size.height * 0.6,
+        decoration: BoxDecoration(
+          color: cs.surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              width: 40, height: 4,
+              decoration: BoxDecoration(color: cs.onSurfaceVariant.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Chat History', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  TextButton.icon(
+                    onPressed: () {
+                      controller.newSession();
+                      Get.back();
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('New Chat'),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: Obx(() {
+                if (controller.sessions.isEmpty) {
+                  return Center(
+                    child: Text('No chat sessions yet', style: TextStyle(color: cs.onSurfaceVariant)),
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: controller.sessions.length,
+                  separatorBuilder: (_, _) => Divider(height: 1, indent: 20, endIndent: 20, color: cs.outlineVariant.withValues(alpha: 0.3)),
+                  itemBuilder: (_, i) {
+                    final s = controller.sessions[i];
+                    final id = s['id'] as int;
+                    final title = s['title'] as String;
+                    final updated = DateTime.parse(s['updatedAt'] as String);
+                    final isCurrent = id == controller.currentSessionId.value;
+                    return ListTile(
+                      leading: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: isCurrent ? cs.primaryContainer : cs.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.chat_rounded, size: 20, color: isCurrent ? cs.onPrimaryContainer : cs.onSurfaceVariant),
+                      ),
+                      title: Text(title, style: TextStyle(fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal)),
+                      subtitle: Text(Formatters.date(updated), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      trailing: isCurrent
+                          ? Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(6)),
+                              child: Text('Active', style: TextStyle(fontSize: 10, color: cs.onPrimary, fontWeight: FontWeight.bold)),
+                            )
+                          : IconButton(
+                              icon: Icon(Icons.delete_outline_rounded, size: 18, color: cs.error),
+                              onPressed: () => controller.deleteSession(id),
+                            ),
+                      onTap: () {
+                        if (!isCurrent) {
+                          controller.switchSession(id);
+                        }
+                        Get.back();
+                      },
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _userBubble(ColorScheme cs, String content, BuildContext context) {
     return Align(
       alignment: Alignment.centerRight,
@@ -172,10 +280,7 @@ class AiChatPage extends GetView<AIController> {
           gradient: LinearGradient(colors: [cs.primary, cs.primary.withValues(alpha: 0.85)]),
           borderRadius: BorderRadius.circular(16).copyWith(bottomRight: Radius.circular(4)),
         ),
-        child: Text(
-          content,
-          style: TextStyle(color: cs.onPrimary, fontSize: 15, height: 1.35),
-        ),
+        child: Text(content, style: TextStyle(color: cs.onPrimary, fontSize: 15, height: 1.35)),
       ),
     );
   }
@@ -203,10 +308,7 @@ class AiChatPage extends GetView<AIController> {
                   children: [
                     Icon(Icons.auto_awesome_rounded, size: 12, color: cs.primary),
                     const SizedBox(width: 4),
-                    Text(
-                      'AI ASSISTANT',
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.primary, letterSpacing: 0.5),
-                    ),
+                    Text('AI ASSISTANT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: cs.primary, letterSpacing: 0.5)),
                   ],
                 ),
               ),
@@ -218,27 +320,15 @@ class AiChatPage extends GetView<AIController> {
                 h2: TextStyle(color: cs.onSurface, fontSize: 17, fontWeight: FontWeight.bold),
                 h3: TextStyle(color: cs.onSurface, fontSize: 15, fontWeight: FontWeight.bold),
                 strong: const TextStyle(fontWeight: FontWeight.bold),
-                code: TextStyle(
-                  backgroundColor: cs.surfaceContainerHighest,
-                  fontSize: 13,
-                  color: cs.primary,
-                ),
-                codeblockDecoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                code: TextStyle(backgroundColor: cs.surfaceContainerHighest, fontSize: 13, color: cs.primary),
+                codeblockDecoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(8)),
                 tableBody: TextStyle(color: cs.onSurface, fontSize: 13),
                 tableHead: TextStyle(color: cs.onSurface, fontWeight: FontWeight.bold, fontSize: 13),
                 tableBorder: TableBorder.all(color: cs.outlineVariant, width: 0.5),
                 tableColumnWidth: const FlexColumnWidth(),
-                blockquoteDecoration: BoxDecoration(
-                  color: cs.primaryContainer.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(4),
-                ),
+                blockquoteDecoration: BoxDecoration(color: cs.primaryContainer.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(4)),
                 listBullet: TextStyle(color: cs.primary, fontSize: 15),
-                horizontalRuleDecoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: cs.outlineVariant, width: 0.5)),
-                ),
+                horizontalRuleDecoration: BoxDecoration(border: Border(top: BorderSide(color: cs.outlineVariant, width: 0.5))),
               ),
             ),
           ],
@@ -322,12 +412,7 @@ class AiChatPage extends GetView<AIController> {
           children: [
             Icon(Icons.chat_bubble_outline_rounded, size: 16, color: cs.primary),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(color: cs.onSurface, fontSize: 14, fontWeight: FontWeight.w500),
-              ),
-            ),
+            Expanded(child: Text(text, style: TextStyle(color: cs.onSurface, fontSize: 14, fontWeight: FontWeight.w500))),
             Icon(Icons.arrow_forward_ios_rounded, size: 12, color: cs.onSurfaceVariant),
           ],
         ),
@@ -337,13 +422,9 @@ class AiChatPage extends GetView<AIController> {
 }
 
 class _ModelSelector extends StatelessWidget {
-  // ponytail: current models from https://console.groq.com/docs/models (2026)
   static const models = [
     'llama-3.3-70b-versatile',
     'llama-3.1-8b-instant',
-    'openai/gpt-oss-120b',
-    'openai/gpt-oss-20b',
-    'qwen/qwen3-32b',
     'meta-llama/llama-4-scout-17b-16e-instruct',
   ];
 
@@ -357,25 +438,21 @@ class _ModelSelector extends StatelessWidget {
       onSelected: (m) async {
         groq.model = m;
         final db = Get.find<DatabaseService>();
-        final settings = await db.getSettings();
-        if (settings != null) {
-          settings.groqModel = m;
-          await db.saveSettings(settings);
+        final s = await db.getSettings();
+        if (s != null) {
+          s.groqModel = m;
+          await db.saveSettings(s);
         }
       },
       itemBuilder: (_) => models.map((m) => PopupMenuItem(
         value: m,
         child: Row(
           children: [
-            Icon(
-              groq.model == m ? Icons.check_circle_rounded : Icons.circle_outlined,
-              size: 16,
-              color: groq.model == m ? cs.primary : cs.onSurfaceVariant,
-            ),
+            Icon(groq.model == m ? Icons.check_circle_rounded : Icons.circle_outlined, size: 16,
+                color: groq.model == m ? cs.primary : cs.onSurfaceVariant),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(m, style: TextStyle(fontSize: 13, fontWeight: groq.model == m ? FontWeight.w600 : FontWeight.normal)),
-            ),
+            Expanded(child: Text(m, style: TextStyle(fontSize: 13,
+                fontWeight: groq.model == m ? FontWeight.w600 : FontWeight.normal))),
           ],
         ),
       )).toList(),
@@ -386,7 +463,8 @@ class _ModelSelector extends StatelessWidget {
           children: [
             Icon(Icons.smart_toy_outlined, size: 16, color: cs.onSurfaceVariant),
             const SizedBox(width: 4),
-            Text(groq.model.split('/').last.split('-').take(3).join(' '), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            Text(groq.model.split('/').last.split('-').take(3).join(' '),
+                style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
             Icon(Icons.arrow_drop_down, size: 16, color: cs.onSurfaceVariant),
           ],
         ),

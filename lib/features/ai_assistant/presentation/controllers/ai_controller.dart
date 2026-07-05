@@ -10,12 +10,21 @@ class AIController extends GetxController {
   final DatabaseService _db = Get.find();
 
   final messages = <Map<String, dynamic>>[].obs;
+  final sessions = <Map<String, dynamic>>[].obs;
+  final currentSessionId = 1.obs;
   final isLoading = false.obs;
+  final isLoadingSessions = false.obs;
 
   @override
   void onInit() {
-    _loadHistory();
+    _init();
     super.onInit();
+  }
+
+  Future<void> _init() async {
+    await loadSessions();
+    final sid = currentSessionId.value;
+    await _loadHistory(sid);
   }
 
   String get _systemPrompt {
@@ -34,8 +43,17 @@ When the user asks you to do something (like add a transaction or check data), u
 Currency is INR by default unless the user specifies otherwise.''';
   }
 
-  Future<void> _loadHistory() async {
-    final history = await _db.getChatMessages();
+  Future<void> loadSessions() async {
+    isLoadingSessions.value = true;
+    try {
+      sessions.value = await _db.getChatSessions();
+    } finally {
+      isLoadingSessions.value = false;
+    }
+  }
+
+  Future<void> _loadHistory(int sessionId) async {
+    final history = await _db.getChatMessages(sessionId: sessionId);
     if (history.isEmpty) {
       messages.add({
         'role': 'assistant',
@@ -46,19 +64,42 @@ Currency is INR by default unless the user specifies otherwise.''';
     }
   }
 
+  Future<void> switchSession(int sessionId) async {
+    currentSessionId.value = sessionId;
+    messages.clear();
+    await _loadHistory(sessionId);
+  }
+
+  Future<void> newSession() async {
+    final id = await _db.createChatSession();
+    await loadSessions();
+    await switchSession(id);
+  }
+
+  Future<void> deleteSession(int id) async {
+    await _db.deleteChatSession(id);
+    await loadSessions();
+    if (sessions.isEmpty) {
+      await newSession();
+    } else if (currentSessionId.value == id) {
+      await switchSession(sessions.first['id'] as int);
+    }
+  }
+
   Future<void> sendMessage(String msg) async {
     if (msg.trim().isEmpty) return;
+    final sid = currentSessionId.value;
     messages.add({'role': 'user', 'content': msg});
-    await _db.saveChatMessage('user', msg);
+    await _db.saveChatMessage('user', msg, sessionId: sid);
     isLoading.value = true;
     try {
-      await _sendWithTools(msg, []);
+      await _sendWithTools(msg, [], sid);
     } finally {
       isLoading.value = false;
     }
   }
 
-  Future<void> _sendWithTools(String userMsg, List<Map<String, dynamic>> history) async {
+  Future<void> _sendWithTools(String userMsg, List<Map<String, dynamic>> history, int sessionId) async {
     final reply = await _groq.sendWithTools(
       history,
       [],
@@ -66,16 +107,13 @@ Currency is INR by default unless the user specifies otherwise.''';
       context: _systemPrompt,
     );
 
-    final isToolCall = reply.startsWith('{"_tool_calls":true');
-    if (isToolCall) {
+    if (reply.startsWith('{"_tool_calls":true')) {
       final parsed = jsonDecode(reply);
       final calls = parsed['calls'] as List;
       final assistantMsg = parsed['message'] as Map<String, dynamic>;
 
-      // Add assistant message with tool calls to history
       history.add(assistantMsg);
 
-      // Execute each tool call
       final toolResults = <Map<String, dynamic>>[];
       for (final call in calls) {
         final name = call['function']['name'] as String;
@@ -89,7 +127,6 @@ Currency is INR by default unless the user specifies otherwise.''';
         });
       }
 
-      // Send results back to the model
       final finalReply = await _groq.sendWithTools(
         history,
         toolResults,
@@ -97,15 +134,13 @@ Currency is INR by default unless the user specifies otherwise.''';
         toolCallsFromPrev: calls.cast<Map<String, dynamic>>(),
       );
 
-      final finalIsTool = finalReply.startsWith('{"_tool_calls":true');
-      if (finalIsTool) {
-        // Recursive: handle another round of tool calls
-        await _sendWithTools('', history);
+      if (finalReply.startsWith('{"_tool_calls":true')) {
+        await _sendWithTools('', history, sessionId);
       } else {
-        _addAssistantMessage(finalReply);
+        _addAssistantMessage(finalReply, sessionId);
       }
     } else {
-      _addAssistantMessage(reply);
+      _addAssistantMessage(reply, sessionId);
     }
   }
 
@@ -142,8 +177,6 @@ Currency is INR by default unless the user specifies otherwise.''';
         } else {
           transactions = await _db.getTransactions();
         }
-
-        // Apply filters
         if (args['category'] != null) {
           transactions = transactions.where((t) => t.category == args['category']).toList();
         }
@@ -154,7 +187,6 @@ Currency is INR by default unless the user specifies otherwise.''';
           final q = (args['merchant'] as String).toLowerCase();
           transactions = transactions.where((t) => (t.merchant ?? '').toLowerCase().contains(q)).toList();
         }
-
         transactions = transactions.take(limit).toList();
         return {
           'count': transactions.length,
@@ -268,13 +300,14 @@ Currency is INR by default unless the user specifies otherwise.''';
     }
   }
 
-  void _addAssistantMessage(String content) {
+  void _addAssistantMessage(String content, int sessionId) {
     messages.add({'role': 'assistant', 'content': content});
-    _db.saveChatMessage('assistant', content);
+    _db.saveChatMessage('assistant', content, sessionId: sessionId);
   }
 
   Future<void> clearHistory() async {
-    await _db.clearChatMessages();
+    final sid = currentSessionId.value;
+    await _db.clearChatMessages(sessionId: sid);
     messages.clear();
     messages.add({
       'role': 'assistant',

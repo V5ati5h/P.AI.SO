@@ -19,6 +19,9 @@ class ProfileController extends GetxController {
 
   Future<void> loadSettings() async {
     settings.value = await _db.getSettings();
+    if (settings.value == null) {
+      settings.value = UserSettingsModel();
+    }
   }
 
   Future<void> updateProfile({String? name, String? currency, double? monthlyIncome, int? salaryDay, double? monthlyBudget}) async {

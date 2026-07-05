@@ -18,7 +18,7 @@ class DatabaseService {
   Future<Database> _init() async {
     final dbPath = await getDatabasesPath();
     final path = '$dbPath/paiso.db';
-    return openDatabase(path, version: 5, onCreate: _createTables, onUpgrade: _onUpgrade);
+    return openDatabase(path, version: 6, onCreate: _createTables, onUpgrade: _onUpgrade);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -28,6 +28,21 @@ class DatabaseService {
           await db.execute('ALTER TABLE user_settings ADD COLUMN $col TEXT');
         } catch (_) {}
       }
+    }
+    if (oldVersion < 6) {
+      try {
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS chat_sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL DEFAULT 'New Chat',
+            createdAt TEXT NOT NULL,
+            updatedAt TEXT NOT NULL
+          )
+        ''');
+      } catch (_) {}
+      try {
+        await db.execute('ALTER TABLE chat_messages ADD COLUMN session_id INTEGER DEFAULT 1');
+      } catch (_) {}
     }
   }
 
@@ -126,6 +141,15 @@ class DatabaseService {
         createdAt TEXT NOT NULL
       )
     ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS chat_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL DEFAULT 'New Chat',
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL
+      )
+    ''');
+    await db.execute('INSERT INTO chat_sessions (id, title, createdAt, updatedAt) VALUES (1, \'New Chat\', \'${DateTime.now().toIso8601String()}\', \'${DateTime.now().toIso8601String()}\')');
     await db.execute(
         'CREATE INDEX idx_tx_date ON transactions(date)');
     await db.execute(
@@ -354,26 +378,59 @@ class DatabaseService {
     }
   }
 
-  Future<List<Map<String, String>>> getChatMessages() async {
+  Future<List<Map<String, String>>> getChatMessages({int? sessionId}) async {
     final db = await database;
-    final rows = await db.query('chat_messages', orderBy: 'createdAt ASC');
+    final rows = sessionId != null
+        ? await db.query('chat_messages', where: 'session_id = ?', whereArgs: [sessionId], orderBy: 'createdAt ASC')
+        : await db.query('chat_messages', orderBy: 'createdAt ASC');
     return rows.map((r) => {
       'role': r['role'] as String,
       'content': r['content'] as String,
     }).toList();
   }
 
-  Future<void> saveChatMessage(String role, String content) async {
+  Future<void> saveChatMessage(String role, String content, {int? sessionId}) async {
     final db = await database;
     await db.insert('chat_messages', {
       'role': role,
       'content': content,
+      'session_id': sessionId ?? 1,
       'createdAt': DateTime.now().toIso8601String(),
     });
   }
 
-  Future<void> clearChatMessages() async {
+  Future<void> clearChatMessages({int? sessionId}) async {
     final db = await database;
-    await db.delete('chat_messages');
+    if (sessionId != null) {
+      await db.delete('chat_messages', where: 'session_id = ?', whereArgs: [sessionId]);
+    } else {
+      await db.delete('chat_messages');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getChatSessions() async {
+    final db = await database;
+    return db.query('chat_sessions', orderBy: 'updatedAt DESC');
+  }
+
+  Future<int> createChatSession({String title = 'New Chat'}) async {
+    final db = await database;
+    final now = DateTime.now().toIso8601String();
+    return db.insert('chat_sessions', {
+      'title': title,
+      'createdAt': now,
+      'updatedAt': now,
+    });
+  }
+
+  Future<void> updateChatSessionTitle(int id, String title) async {
+    final db = await database;
+    await db.update('chat_sessions', {'title': title, 'updatedAt': DateTime.now().toIso8601String()}, where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteChatSession(int id) async {
+    final db = await database;
+    await db.delete('chat_messages', where: 'session_id = ?', whereArgs: [id]);
+    await db.delete('chat_sessions', where: 'id = ?', whereArgs: [id]);
   }
 }
