@@ -36,11 +36,8 @@ class AuthController extends GetxController {
     try {
       return await _auth.authenticate(
         localizedReason: 'Authenticate to access P.AI.SO',
-        options: const AuthenticationOptions(
-          biometricOnly: true,
-          stickyAuth: true,
-          useErrorDialogs: true,
-        ),
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
     } catch (_) {
       return false;

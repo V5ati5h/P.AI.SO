@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pai_so/core/utils/formatters.dart';
 import 'package:pai_so/features/analytics/presentation/controllers/analytics_controller.dart';
+import 'package:pai_so/features/analytics/presentation/pages/analytics_page.dart';
 import 'package:pai_so/features/analytics/presentation/widgets/expense_pie_chart.dart';
 import 'package:pai_so/features/analytics/presentation/widgets/monthly_bar_chart.dart';
 import 'package:pai_so/features/dashboard/presentation/controllers/dashboard_controller.dart';
