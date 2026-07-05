@@ -247,18 +247,51 @@ class AiChatPage extends GetView<AIController> {
                         ),
                         child: Icon(Icons.chat_rounded, size: 20, color: isCurrent ? cs.onPrimaryContainer : cs.onSurfaceVariant),
                       ),
-                      title: Text(title, style: TextStyle(fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal)),
-                      subtitle: Text(Formatters.date(updated), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                      trailing: isCurrent
-                          ? Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(6)),
-                              child: Text('Active', style: TextStyle(fontSize: 10, color: cs.onPrimary, fontWeight: FontWeight.bold)),
-                            )
-                          : IconButton(
-                              icon: Icon(Icons.delete_outline_rounded, size: 18, color: cs.error),
-                              onPressed: () => controller.deleteSession(id),
+                      title: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              title,
+                              style: TextStyle(fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
+                          ),
+                          if (isCurrent) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(color: cs.primary, borderRadius: BorderRadius.circular(6)),
+                              child: Text('Active', style: TextStyle(fontSize: 9, color: cs.onPrimary, fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ],
+                      ),
+                      subtitle: Text(Formatters.date(updated), style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                      trailing: IconButton(
+                        icon: Icon(Icons.delete_outline_rounded, size: 18, color: cs.error),
+                        onPressed: () => showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Delete Chat Session'),
+                            content: const Text('Are you sure you want to delete this chat session and all its messages?'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('Cancel'),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  controller.deleteSession(id);
+                                  Navigator.pop(ctx);
+                                },
+                                style: TextButton.styleFrom(foregroundColor: cs.error),
+                                child: const Text('Delete'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                       onTap: () {
                         if (!isCurrent) {
                           controller.switchSession(id);

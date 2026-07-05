@@ -18,7 +18,11 @@ class DatabaseService {
   Future<Database> _init() async {
     final dbPath = await getDatabasesPath();
     final path = '$dbPath/paiso.db';
-    return openDatabase(path, version: 6, onCreate: _createTables, onUpgrade: _onUpgrade);
+    final db = await openDatabase(path, version: 6, onCreate: _createTables, onUpgrade: _onUpgrade);
+    try {
+      await db.execute('ALTER TABLE chat_messages ADD COLUMN session_id INTEGER DEFAULT 1');
+    } catch (_) {}
+    return db;
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -136,6 +140,7 @@ class DatabaseService {
     await db.execute('''
       CREATE TABLE chat_messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER DEFAULT 1,
         role TEXT NOT NULL,
         content TEXT NOT NULL,
         createdAt TEXT NOT NULL

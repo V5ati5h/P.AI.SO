@@ -24,9 +24,7 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   late final DashboardController _ctrl = Get.find();
-  late final AnalyticsController _analyticsCtrl = Get.find();
   int _activeTabIndex = 0;
-  int _dashboardView = 0; // 0 = Overview, 1 = Analytics
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +37,14 @@ class _DashboardPageState extends State<DashboardPage> {
         title: const Text('P.AI.SO'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.analytics_outlined),
+            onPressed: () => Get.to(() => const AnalyticsPage()),
+            tooltip: 'Analytics',
+          ),
+          IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => Get.to(() => const ProfilePage()),
+            tooltip: 'Profile',
           ),
         ],
       ),
@@ -54,181 +58,56 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Center(
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: cs.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _viewToggleButton(0, 'Overview', Icons.space_dashboard_rounded),
-                                _viewToggleButton(1, 'Analytics', Icons.analytics_rounded),
-                              ],
-                            ),
-                          ),
+                        FinancialSummaryCard(
+                          balance: _ctrl.balance.value,
+                          income: _ctrl.monthlyIncome.value,
+                          expenses: _ctrl.monthlyExpenses.value,
+                          savings: _ctrl.savings.value,
+                          investments: _ctrl.totalInvested.value,
                         ),
-                        if (_dashboardView == 0) ...[
-                          FinancialSummaryCard(
-                            balance: _ctrl.balance.value,
-                            income: _ctrl.monthlyIncome.value,
-                            expenses: _ctrl.monthlyExpenses.value,
-                            savings: _ctrl.savings.value,
-                            investments: _ctrl.totalInvested.value,
+                        const SizedBox(height: 16),
+                        HealthScoreWidget(score: _ctrl.healthScore.value),
+                        const SizedBox(height: 16),
+                        Card(
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.3)),
                           ),
-                          const SizedBox(height: 16),
-                          HealthScoreWidget(score: _ctrl.healthScore.value),
-                          const SizedBox(height: 16),
-                          Card(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            _tabButton(0, 'Recent Activity', Icons.swap_horiz_rounded),
-                                            const SizedBox(width: 8),
-                                            _tabButton(1, 'Upcoming Bills', Icons.receipt_outlined),
-                                          ],
-                                        ),
-                                      ),
-                                      IconButton.filledTonal(
-                                        icon: const Icon(Icons.add_rounded, size: 20),
-                                        onPressed: _onAddPressed,
-                                        tooltip: _activeTabIndex == 0 ? 'Add Transaction' : 'Add Upcoming Bill',
-                                        style: IconButton.styleFrom(
-                                          padding: const EdgeInsets.all(8),
-                                          minimumSize: const Size(36, 36),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Divider(height: 1),
-                                _activeTabIndex == 0 ? _buildActivityTab(cs, theme) : _buildUpcomingTab(cs, theme),
-                                _buildFooter(theme, cs),
-                              ],
-                            ),
-                          ),
-                        ] else ...[
-                          Center(
-                            child: Card(
-                              color: cs.surfaceContainerHigh,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
                                 child: Row(
-                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.chevron_left),
-                                      onPressed: () {
-                                        final m = _analyticsCtrl.selectedMonth.value;
-                                        final y = _analyticsCtrl.selectedYear.value;
-                                        if (m > 1) {
-                                          _analyticsCtrl.setMonth(m - 1);
-                                        } else {
-                                          _analyticsCtrl.setMonth(12);
-                                          _analyticsCtrl.setYear(y - 1);
-                                        }
-                                      },
-                                    ),
-                                    Obx(() => Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                                      child: Text(
-                                        '${_monthName(_analyticsCtrl.selectedMonth.value)} ${_analyticsCtrl.selectedYear.value}',
-                                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          _tabButton(0, 'Recent Activity', Icons.swap_horiz_rounded),
+                                          const SizedBox(width: 8),
+                                          _tabButton(1, 'Upcoming Bills', Icons.receipt_outlined),
+                                        ],
                                       ),
-                                    )),
-                                    IconButton(
-                                      icon: const Icon(Icons.chevron_right),
-                                      onPressed: () {
-                                        final m = _analyticsCtrl.selectedMonth.value;
-                                        final y = _analyticsCtrl.selectedYear.value;
-                                        if (m < 12) {
-                                          _analyticsCtrl.setMonth(m + 1);
-                                        } else {
-                                          _analyticsCtrl.setMonth(1);
-                                          _analyticsCtrl.setYear(y + 1);
-                                        }
-                                      },
+                                    ),
+                                    IconButton.filledTonal(
+                                      icon: const Icon(Icons.add_rounded, size: 20),
+                                      onPressed: _onAddPressed,
+                                      tooltip: _activeTabIndex == 0 ? 'Add Transaction' : 'Add Upcoming Bill',
+                                      style: IconButton.styleFrom(
+                                        padding: const EdgeInsets.all(8),
+                                        minimumSize: const Size(36, 36),
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ),
+                              const Divider(height: 1),
+                              _activeTabIndex == 0 ? _buildActivityTab(cs, theme) : _buildUpcomingTab(cs, theme),
+                              _buildFooter(theme, cs),
+                            ],
                           ),
-                          const SizedBox(height: 16),
-                          _subHeader(theme, 'Expense Breakdown', cs),
-                          const SizedBox(height: 8),
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: SizedBox(height: 220, child: ExpensePieChart()),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _subHeader(theme, 'Monthly Spending', cs),
-                          const SizedBox(height: 8),
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: SizedBox(height: 220, child: MonthlyBarChart()),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _subHeader(theme, 'Income vs Expense', cs),
-                          const SizedBox(height: 8),
-                          FutureBuilder<Map<String, double>>(
-                            future: _analyticsCtrl.getIncomeVsExpense(),
-                            builder: (_, snap) {
-                              if (!snap.hasData) {
-                                return const Card(child: Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())));
-                              }
-                              final d = snap.data!;
-                              final income = d['income'] ?? 0;
-                              final expense = d['expense'] ?? 0;
-                              final ratio = income > 0 ? (expense / income).clamp(0.0, 1.0) : 0.0;
-                              return Card(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Expanded(child: _statTile('Income', income, cs.primary, Icons.trending_up)),
-                                          const SizedBox(width: 12),
-                                          Expanded(child: _statTile('Expense', expense, cs.error, Icons.trending_down)),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 20),
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(8),
-                                        child: LinearProgressIndicator(
-                                          value: ratio,
-                                          backgroundColor: cs.surfaceContainerHighest,
-                                          color: cs.error,
-                                          minHeight: 8,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text('${(ratio * 100).toStringAsFixed(0)}% of income spent',
-                                          style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -349,19 +228,37 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     return Column(
       children: txs.take(5).map((tx) => ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         leading: CircleAvatar(
           backgroundColor: _txColor(tx.type, cs).withValues(alpha: 0.12),
           child: Icon(_txIcon(tx.type), color: _txColor(tx.type, cs), size: 18),
         ),
         title: Text(
           tx.merchant ?? tx.category,
-          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          Formatters.date(tx.date),
-          style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        subtitle: Row(
+          children: [
+            Text(
+              Formatters.date(tx.date),
+              style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            if (tx.merchant != null) ...[
+              const SizedBox(width: 6),
+              Container(
+                width: 3,
+                height: 3,
+                decoration: BoxDecoration(color: cs.onSurfaceVariant.withValues(alpha: 0.5), shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                tx.category,
+                style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              ),
+            ],
+          ],
         ),
         trailing: Text(
           '${_txSign(tx.type)}${Formatters.currency(tx.amount)}',
@@ -383,19 +280,40 @@ class _DashboardPageState extends State<DashboardPage> {
     }
     return Column(
       children: bills.take(5).map((bill) => ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         leading: CircleAvatar(
           backgroundColor: cs.error.withValues(alpha: 0.12),
           child: Icon(Icons.receipt_outlined, color: cs.error, size: 18),
         ),
         title: Text(
           bill.name,
-          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: Text(
-          'Due: ${Formatters.date(bill.dueDate)}',
-          style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+        subtitle: Row(
+          children: [
+            Text(
+              'Due: ${Formatters.date(bill.dueDate)}',
+              style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+              decoration: BoxDecoration(
+                color: cs.error.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                bill.category,
+                style: TextStyle(
+                  fontSize: 9,
+                  color: cs.error,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -408,7 +326,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 fontSize: 14,
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 6),
             IconButton(
               icon: Icon(Icons.check_circle_outline_rounded, color: cs.primary, size: 20),
               onPressed: () async {
@@ -495,36 +413,6 @@ class _DashboardPageState extends State<DashboardPage> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _viewToggleButton(int value, String label, IconData icon) {
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    final isSelected = _dashboardView == value;
-    return GestureDetector(
-      onTap: () => setState(() => _dashboardView = value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? cs.primary : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: isSelected ? cs.onPrimary : cs.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? cs.onPrimary : cs.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

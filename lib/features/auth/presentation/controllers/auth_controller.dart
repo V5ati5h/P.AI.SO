@@ -19,6 +19,7 @@ class AuthController extends GetxController {
 
   @override
   void onInit() {
+    ensureBiometricsReady();
     super.onInit();
   }
 
@@ -35,6 +36,11 @@ class AuthController extends GetxController {
     try {
       return await _auth.authenticate(
         localizedReason: 'Authenticate to access P.AI.SO',
+        options: const AuthenticationOptions(
+          biometricOnly: true,
+          stickyAuth: true,
+          useErrorDialogs: true,
+        ),
       );
     } catch (_) {
       return false;
