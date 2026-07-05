@@ -51,6 +51,16 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
   Future<void> _onComplete() async {
     if (!_formKey.currentState!.validate()) return;
 
+    // Auto-request permissions if not granted yet
+    if (!_smsGranted) {
+      final smsGranted = await _authCtrl.requestSmsPermission();
+      if (smsGranted) setState(() => _smsGranted = true);
+    }
+    if (!_notificationGranted) {
+      final notifGranted = await _authCtrl.requestNotificationPermission();
+      if (notifGranted) setState(() => _notificationGranted = true);
+    }
+
     if (_pinEnabled) {
       if (_pinCtrl.text.length < 4) {
         Get.snackbar('Error', 'PIN must be at least 4 digits');
@@ -60,9 +70,6 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         Get.snackbar('Error', 'PINs do not match');
         return;
       }
-    }
-
-    if (_pinEnabled) {
       await _authCtrl.setPin(_pinCtrl.text);
     }
 
@@ -70,11 +77,20 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
         _authCtrl.isBiometricEnabled.value) {
       final authed = await _authCtrl.authenticateBiometric();
       if (!authed) {
-        Get.snackbar(
-          'Biometric Failed',
-          'Could not authenticate. Try again or disable biometric.',
+        final retry = await Get.defaultDialog<bool>(
+          title: 'Biometric Failed',
+          middleText: 'Could not authenticate. You can skip or try again.',
+          textConfirm: 'Skip',
+          textCancel: 'Retry',
+          onConfirm: () => Get.back(result: true),
         );
-        return;
+        if (retry != true) {
+          final redo = await _authCtrl.authenticateBiometric();
+          if (!redo) {
+            _authCtrl.isBiometricEnabled.value = false;
+            Get.snackbar('Biometric Disabled', 'You can enable it later from Profile.');
+          }
+        }
       }
     }
 
@@ -112,7 +128,20 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Personal Info', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: cs.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.person_outline, size: 18, color: cs.onPrimaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Personal Info', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                      ],
+                    ),
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _nameCtrl,
@@ -190,15 +219,33 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Permissions', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: cs.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.shield_outlined, size: 18, color: cs.onTertiaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Permissions', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Grant permissions to enable auto-import and reminders',
+                      style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
                             onPressed: _requestSms,
                             icon: Icon(
-                              _smsGranted ? Icons.check_circle : Icons.sms_outlined,
+                              _smsGranted ? Icons.check_circle_rounded : Icons.sms_outlined,
                               color: _smsGranted ? cs.primary : null,
                             ),
                             label: Text(_smsGranted ? 'SMS Granted' : 'Enable SMS'),
@@ -210,7 +257,7 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                             onPressed: _requestNotification,
                             icon: Icon(
                               _notificationGranted
-                                  ? Icons.check_circle
+                                  ? Icons.check_circle_rounded
                                   : Icons.notifications_outlined,
                               color: _notificationGranted ? cs.primary : null,
                             ),
@@ -234,81 +281,101 @@ class _SetupWizardPageState extends State<SetupWizardPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Security', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
-                    const SizedBox(height: 16),
-                    Obx(() {
-                      if (!_authCtrl.isBiometricAvailable.value)
-                        return const SizedBox.shrink();
-                      return Column(
-                        children: [
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Enable Biometric'),
-                            subtitle: const Text('Unlock with fingerprint or face'),
-                            value: _authCtrl.isBiometricEnabled.value,
-                            onChanged: _authCtrl.toggleBiometric,
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: cs.secondaryContainer,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          const SizedBox(height: 8),
-                        ],
+                          child: Icon(Icons.lock_outline, size: 18, color: cs.onSecondaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Security', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Secure your app with biometric unlock, PIN, or both',
+                      style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 8),
+                    Obx(() {
+                      if (!_authCtrl.isBiometricAvailable.value) return const SizedBox.shrink();
+                      return SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Enable Biometric'),
+                        subtitle: const Text('Unlock with fingerprint or face'),
+                        value: _authCtrl.isBiometricEnabled.value,
+                        onChanged: _authCtrl.toggleBiometric,
+                        secondary: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: cs.tertiaryContainer,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(Icons.fingerprint_rounded, size: 20, color: cs.onTertiaryContainer),
+                        ),
                       );
                     }),
-                    Obx(() {
-                      if (_authCtrl.isBiometricAvailable.value &&
-                          _authCtrl.isBiometricEnabled.value) {
-                        return const SizedBox.shrink();
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SwitchListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: const Text('Enable PIN Lock'),
-                            subtitle: const Text('Secure app with a PIN code'),
-                            value: _pinEnabled,
-                            onChanged: (v) => setState(() => _pinEnabled = v),
-                          ),
-                          if (_pinEnabled) ...[
-                            const SizedBox(height: 8),
-                            Text('Set PIN', style: theme.textTheme.titleSmall),
-                            const SizedBox(height: 8),
-                            MaterialPinField(
-                              pinController: _pinCtrl,
-                              length: 4,
-                              theme: MaterialPinTheme(
-                                shape: MaterialPinShape.outlined,
-                                cellSize: const Size(48, 48),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text('Confirm PIN', style: theme.textTheme.titleSmall),
-                            const SizedBox(height: 8),
-                            MaterialPinField(
-                              pinController: _confirmPinCtrl,
-                              length: 4,
-                              theme: MaterialPinTheme(
-                                shape: MaterialPinShape.outlined,
-                                cellSize: const Size(48, 48),
-                              ),
-                            ),
-                          ],
-                        ],
-                      );
-                    }),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Enable PIN Lock'),
+                      subtitle: const Text('Secure app with a PIN code'),
+                      value: _pinEnabled,
+                      onChanged: (v) => setState(() => _pinEnabled = v),
+                      secondary: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: cs.primaryContainer,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.pin_outlined, size: 20, color: cs.onPrimaryContainer),
+                      ),
+                    ),
+                    if (_pinEnabled) ...[
+                      const SizedBox(height: 12),
+                      Text('Set PIN', style: theme.textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 8),
+                      MaterialPinField(
+                        pinController: _pinCtrl,
+                        length: 4,
+                        theme: MaterialPinTheme(
+                          shape: MaterialPinShape.outlined,
+                          cellSize: const Size(48, 48),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text('Confirm PIN', style: theme.textTheme.titleSmall?.copyWith(color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 8),
+                      MaterialPinField(
+                        pinController: _confirmPinCtrl,
+                        length: 4,
+                        theme: MaterialPinTheme(
+                          shape: MaterialPinShape.outlined,
+                          cellSize: const Size(48, 48),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 24),
-            Obx(
-              () => FilledButton(
-                onPressed: _authCtrl.isLoading.value ? null : _onComplete,
-                child: _authCtrl.isLoading.value
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Complete Setup'),
+            SizedBox(
+              width: double.infinity,
+              child: Obx(
+                () => FilledButton(
+                  onPressed: _authCtrl.isLoading.value ? null : _onComplete,
+                  child: _authCtrl.isLoading.value
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Complete Setup'),
+                ),
               ),
             ),
             const SizedBox(height: 24),

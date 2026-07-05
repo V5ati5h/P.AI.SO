@@ -105,6 +105,7 @@ class DatabaseService {
         smsSyncEnabled INTEGER NOT NULL DEFAULT 0,
         biometricEnabled INTEGER NOT NULL DEFAULT 0,
         groqApiKey TEXT,
+        groqModel TEXT,
         themeMode TEXT NOT NULL DEFAULT 'system',
         notificationsEnabled INTEGER NOT NULL DEFAULT 1,
         onboardingComplete INTEGER NOT NULL DEFAULT 0,

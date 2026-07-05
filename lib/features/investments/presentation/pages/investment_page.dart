@@ -31,10 +31,19 @@ class InvestmentPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.show_chart_outlined, size: 64, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(height: 16),
-                Text('No investments yet', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.show_chart_outlined, size: 64, color: theme.colorScheme.primary),
+                ),
+                const SizedBox(height: 24),
+                Text('No investments yet', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
+                Text('Start investing and track your portfolio here', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: () => Get.to(() => const AddInvestmentPage()),
                   icon: const Icon(Icons.add),

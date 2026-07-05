@@ -81,48 +81,51 @@ class TransactionTile extends StatelessWidget {
         );
       },
       onDismissed: (_) => onDelete?.call(),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.15),
-          child: Icon(icon, color: color, size: 20),
-        ),
-        title: Text(
-          transaction.merchant ?? transaction.category,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        subtitle: Text(Formatters.date(transaction.date)),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '${_isCreditType ? '+' : '-'}${Formatters.currency(transaction.amount)}',
-              style: TextStyle(
-                color: amountColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-            if (transaction.notes != null)
+      child: Card(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: ListTile(
+          leading: CircleAvatar(
+            backgroundColor: color.withValues(alpha: 0.15),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          title: Text(
+            transaction.merchant ?? transaction.category,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          subtitle: Text(Formatters.date(transaction.date)),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
               Text(
-                transaction.notes!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+                '${_isCreditType ? '+' : '-'}${Formatters.currency(transaction.amount)}',
+                style: TextStyle(
+                  color: amountColor,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
               ),
-          ],
+              if (transaction.notes != null)
+                Text(
+                  transaction.notes!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          ),
+          selected: isSelected,
+          selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
+          onTap: () {
+            if (ctrl.isMultiSelectMode.value) {
+              ctrl.toggleSelect(transaction.id!);
+            } else {
+              onTap?.call();
+            }
+          },
+          onLongPress: () => ctrl.toggleSelect(transaction.id!),
         ),
-        selected: isSelected,
-        selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
-        onTap: () {
-          if (ctrl.isMultiSelectMode.value) {
-            ctrl.toggleSelect(transaction.id!);
-          } else {
-            onTap?.call();
-          }
-        },
-        onLongPress: () => ctrl.toggleSelect(transaction.id!),
       ),
     );
   }

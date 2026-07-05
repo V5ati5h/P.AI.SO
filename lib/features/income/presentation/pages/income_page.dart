@@ -24,10 +24,19 @@ class IncomePage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.payments_outlined, size: 64, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(height: 16),
-                Text('No income entries yet', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.payments_outlined, size: 64, color: theme.colorScheme.primary),
+                ),
+                const SizedBox(height: 24),
+                Text('No income entries yet', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
+                Text('Track your earnings to get better insights', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: () => Get.to(() => const AddIncomePage()),
                   icon: const Icon(Icons.add),
@@ -78,7 +87,8 @@ class IncomePage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              Text('Income History', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: theme.colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 8),
               ...c.incomeList.map((inc) => Card(
                 child: ListTile(
                   leading: CircleAvatar(child: Icon(_sourceIcon(inc.source))),

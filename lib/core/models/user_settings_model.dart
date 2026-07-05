@@ -8,6 +8,7 @@ class UserSettingsModel {
   bool smsSyncEnabled;
   bool biometricEnabled;
   String? groqApiKey;
+  String? groqModel;
   String themeMode;
   bool notificationsEnabled;
   bool onboardingComplete;
@@ -25,6 +26,7 @@ class UserSettingsModel {
     this.smsSyncEnabled = false,
     this.biometricEnabled = false,
     this.groqApiKey,
+    this.groqModel,
     this.themeMode = 'system',
     this.notificationsEnabled = true,
     this.onboardingComplete = false,
@@ -45,6 +47,7 @@ class UserSettingsModel {
         'smsSyncEnabled': smsSyncEnabled ? 1 : 0,
         'biometricEnabled': biometricEnabled ? 1 : 0,
         'groqApiKey': groqApiKey,
+        'groqModel': groqModel,
         'themeMode': themeMode,
         'notificationsEnabled': notificationsEnabled ? 1 : 0,
         'onboardingComplete': onboardingComplete ? 1 : 0,
@@ -63,6 +66,7 @@ class UserSettingsModel {
         smsSyncEnabled: (m['smsSyncEnabled'] as int?) == 1,
         biometricEnabled: (m['biometricEnabled'] as int?) == 1,
         groqApiKey: m['groqApiKey'] as String?,
+        groqModel: m['groqModel'] as String?,
         themeMode: m['themeMode'] as String? ?? 'system',
         notificationsEnabled: (m['notificationsEnabled'] as int?) != 0,
         onboardingComplete: (m['onboardingComplete'] as int?) == 1,

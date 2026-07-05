@@ -38,58 +38,85 @@ class _AddReminderPageState extends State<AddReminderPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            TextFormField(
-              controller: _nameCtrl,
-              decoration: const InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
-              validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _amountCtrl,
-              decoration: const InputDecoration(labelText: 'Amount', border: OutlineInputBorder(), prefixText: '₹ '),
-              keyboardType: TextInputType.number,
-              validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField(
-              value: _category,
-              items: AppConstants.reminderCategories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-              onChanged: (v) => setState(() => _category = v!),
-              decoration: const InputDecoration(labelText: 'Category', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 16),
-            ListTile(
-              title: const Text('Due Date'),
-              subtitle: Text('${_dueDate.day}/${_dueDate.month}/${_dueDate.year}'),
-              trailing: const Icon(Icons.calendar_today),
-              onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
-                  initialDate: _dueDate,
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
-                );
-                if (picked != null) setState(() => _dueDate = picked);
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _notesCtrl,
-              decoration: const InputDecoration(labelText: 'Notes', border: OutlineInputBorder()),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField(
-              value: _repeat,
-              items: ['none', 'monthly', 'yearly'].map((r) => DropdownMenuItem(value: r, child: Text(r.capitalizeFirst ?? r))).toList(),
-              onChanged: (v) => setState(() => _repeat = v!),
-              decoration: const InputDecoration(labelText: 'Repeat', border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 16),
-            SwitchListTile(
-              title: const Text('Enable Notifications'),
-              value: _notifications,
-              onChanged: (v) => setState(() => _notifications = v),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primaryContainer,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.notifications_outlined, size: 18, color: Theme.of(context).colorScheme.onPrimaryContainer),
+                        ),
+                        const SizedBox(width: 10),
+                        Text('Reminder Details', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _nameCtrl,
+                      decoration: const InputDecoration(labelText: 'Name'),
+                      validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _amountCtrl,
+                      decoration: const InputDecoration(labelText: 'Amount', prefixText: '₹ '),
+                      keyboardType: TextInputType.number,
+                      validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField(
+                      value: _category,
+                      items: AppConstants.reminderCategories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
+                      onChanged: (v) => setState(() => _category = v!),
+                      decoration: const InputDecoration(labelText: 'Category'),
+                    ),
+                    const SizedBox(height: 16),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Due Date'),
+                      subtitle: Text('${_dueDate.day}/${_dueDate.month}/${_dueDate.year}'),
+                      trailing: const Icon(Icons.calendar_today),
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: _dueDate,
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+                        );
+                        if (picked != null) setState(() => _dueDate = picked);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _notesCtrl,
+                      decoration: const InputDecoration(labelText: 'Notes'),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField(
+                      value: _repeat,
+                      items: ['none', 'monthly', 'yearly'].map((r) => DropdownMenuItem(value: r, child: Text(r.capitalizeFirst ?? r))).toList(),
+                      onChanged: (v) => setState(() => _repeat = v!),
+                      decoration: const InputDecoration(labelText: 'Repeat'),
+                    ),
+                    const SizedBox(height: 16),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Enable Notifications'),
+                      value: _notifications,
+                      onChanged: (v) => setState(() => _notifications = v),
+                    ),
+                  ],
+                ),
+              ),
             ),
             const SizedBox(height: 24),
             FilledButton(

@@ -25,10 +25,19 @@ class BudgetPage extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.account_balance_wallet_outlined, size: 64, color: theme.colorScheme.onSurfaceVariant),
-                const SizedBox(height: 16),
-                Text('No budgets yet', style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.account_balance_wallet_outlined, size: 64, color: theme.colorScheme.primary),
+                ),
+                const SizedBox(height: 24),
+                Text('No budgets yet', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
+                Text('Create a budget to track your spending limits', style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(height: 24),
                 FilledButton.icon(
                   onPressed: () => Get.to(() => const AddBudgetPage()),
                   icon: const Icon(Icons.add),

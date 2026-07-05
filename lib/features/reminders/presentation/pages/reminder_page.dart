@@ -18,10 +18,18 @@ class ReminderPage extends GetView<ReminderController> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.notifications_off, size: 64, color: Theme.of(context).colorScheme.outline),
-                const SizedBox(height: 16),
-                Text('No reminders yet', style: Theme.of(context).textTheme.titleMedium),
-                Text('Tap + to add one', style: Theme.of(context).textTheme.bodySmall),
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.notifications_off, size: 64, color: Theme.of(context).colorScheme.primary),
+                ),
+                const SizedBox(height: 24),
+                Text('No reminders yet', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                Text('Tap + to add a reminder', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ],
             ),
           );
@@ -58,7 +66,14 @@ class ReminderPage extends GetView<ReminderController> {
   Widget _buildList(BuildContext context, List<ReminderModel> items) {
     if (items.isEmpty) {
       return Center(
-        child: Text('No reminders here', style: Theme.of(context).textTheme.bodyMedium),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle_outline_rounded, size: 48, color: Theme.of(context).colorScheme.outline),
+            const SizedBox(height: 12),
+            Text('All caught up!', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ],
+        ),
       );
     }
     return ListView.builder(

@@ -12,7 +12,7 @@ An AI-powered personal finance management platform built with Flutter. Automatic
 | Database | SQLite (sqflite) |
 | Secure Storage | flutter_secure_storage |
 | Charts | fl_chart |
-| AI | Groq API (qwen/qwen3-32b) |
+| AI | Groq API (llama-3.3-70b-versatile, switchable) |
 | Notifications | flutter_local_notifications |
 | Auth | local_auth + pin_code_fields |
 | SMS | android_sms_reader + custom BroadcastReceiver |
@@ -82,6 +82,9 @@ An AI-powered personal finance management platform built with Flutter. Automatic
 - Month picker navigation
 
 ### 11. AI Financial Assistant (Groq)
+- **Function calling** — AI can query transactions, budgets, income, investments, reminders, and create transactions on your behalf
+- **8 tools**: get_financial_summary, get_transactions, get_analytics, create_transaction, get_budgets, get_income, get_investments, get_reminders
+- **Model selector** — switch between 8 free models (llama, gemma, qwen, openai/gpt-oss) from the chat app bar
 - **Markdown rendering** — responses render headings, tables, code blocks, lists
 - **Chat history** — messages persisted in SQLite, survives app restarts
 - Clear history option
@@ -97,6 +100,7 @@ An AI-powered personal finance management platform built with Flutter. Automatic
 ### 13. Profile & Settings
 - Profile: name, currency, salary date, budget
 - Settings: theme (light/dark), biometric lock, notifications, SMS sync toggle, Groq API key
+- SMS Settings page: permission status, auto-sync toggle with live status indicator, processed SMS count, manual scan button
 - SMS sync toggle syncs with real-time SMS listener
 - Logout
 
@@ -162,10 +166,11 @@ flutter run
 
 ### Configuration
 
-1. Set your Groq API key in Profile > Groq API Key
+### Setup
+1. Set your Groq API key in Profile > Groq API Key (then switch model in AI Assistant if desired)
 2. Grant SMS Read permission when prompted
-3. Complete onboarding + setup wizard
-4. Enable Auto-Sync in SMS Settings for real-time transaction import
+3. Complete onboarding + setup wizard (supports PIN + biometric simultaneously)
+4. Enable Auto-Sync in Profile > SMS Settings for real-time transaction import
 
 ## SMS Auto-Import Architecture
 

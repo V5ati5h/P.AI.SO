@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:pai_so/core/models/user_settings_model.dart';
 import 'package:pai_so/core/services/database_service.dart';
+import 'package:pai_so/core/services/groq_service.dart';
 import 'package:pai_so/features/sms_reader/presentation/controllers/sms_controller.dart';
 
 class ProfileController extends GetxController {
@@ -66,6 +67,7 @@ class ProfileController extends GetxController {
     s.groqApiKey = key;
     await _db.saveSettings(s);
     settings.refresh();
+    Get.find<GroqService>().setApiKey(key);
   }
 
   Future<void> toggleSmsSync() async {

@@ -31,5 +31,5 @@ class AppConstants {
   ];
 
   static const String groqBaseUrl = 'https://api.groq.com/openai/v1/chat/completions';
-  static const String defaultModel = 'qwen/qwen3-32b';
+  static const String defaultModel = 'llama-3.3-70b-versatile'; // ponytail: confirmed available, swap if qwen needed
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:get/get.dart';
+import 'package:pai_so/core/services/database_service.dart';
+import 'package:pai_so/core/services/groq_service.dart';
 import '../controllers/ai_controller.dart';
 
 class AiChatPage extends GetView<AIController> {
@@ -44,6 +46,7 @@ class AiChatPage extends GetView<AIController> {
           ],
         ),
         actions: [
+          _ModelSelector(),
           IconButton(
             icon: const Icon(Icons.delete_outline_rounded),
             tooltip: 'Clear history',
@@ -315,6 +318,66 @@ class AiChatPage extends GetView<AIController> {
               ),
             ),
             Icon(Icons.arrow_forward_ios_rounded, size: 12, color: cs.onSurfaceVariant),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ModelSelector extends StatelessWidget {
+  static const models = [
+    'llama-3.3-70b-versatile',
+    'llama-3.1-8b-instant',
+    'llama3-70b-8192',
+    'llama3-8b-8192',
+    'gemma2-9b-it',
+    'qwen/qwen3-32b',
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final groq = Get.find<GroqService>();
+    final cs = Theme.of(context).colorScheme;
+    return PopupMenuButton<String>(
+      tooltip: 'Switch model',
+      initialValue: groq.model,
+      onSelected: (m) async {
+        groq.model = m;
+        final db = Get.find<DatabaseService>();
+        final settings = await db.getSettings();
+        if (settings != null) {
+          settings.groqModel = m;
+          await db.saveSettings(settings);
+        }
+      },
+      itemBuilder: (_) => models.map((m) => PopupMenuItem(
+        value: m,
+        child: Row(
+          children: [
+            Icon(
+              groq.model == m ? Icons.check_circle_rounded : Icons.circle_outlined,
+              size: 16,
+              color: groq.model == m ? cs.primary : cs.onSurfaceVariant,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(m, style: TextStyle(fontSize: 13, fontWeight: groq.model == m ? FontWeight.w600 : FontWeight.normal)),
+            ),
+          ],
+        ),
+      )).toList(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.smart_toy_outlined, size: 16, color: cs.onSurfaceVariant),
+            const SizedBox(width: 4),
+            Text(groq.model.split('/').last.split('-').take(3).join(' '), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+            Icon(Icons.arrow_drop_down, size: 16, color: cs.onSurfaceVariant),
           ],
         ),
       ),

@@ -68,15 +68,13 @@ class TransactionListPage extends GetView<TransactionController> {
       body: Column(
         children: [
           _FilterBar(controller: controller),
-          Obx(() {
-            if (controller.isLoading.value) {
-              return const Expanded(
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            if (controller.filteredTransactions.isEmpty) {
-              return Expanded(
-                child: Center(
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (controller.filteredTransactions.isEmpty) {
+                return Center(
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: Column(
@@ -121,13 +119,12 @@ class TransactionListPage extends GetView<TransactionController> {
                       ],
                     ),
                   ),
-                ),
-              );
-            }
-            return Expanded(
-              child: RefreshIndicator(
+                );
+              }
+              return RefreshIndicator(
                 onRefresh: controller.loadTransactions,
                 child: ListView.builder(
+                  padding: const EdgeInsets.only(top: 4),
                   itemCount: controller.filteredTransactions.length,
                   itemBuilder: (_, i) {
                     final tx = controller.filteredTransactions[i];
@@ -138,9 +135,9 @@ class TransactionListPage extends GetView<TransactionController> {
                     );
                   },
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
         ],
       ),
       floatingActionButton: Obx(() {
@@ -157,17 +154,20 @@ class TransactionListPage extends GetView<TransactionController> {
     final searchCtrl = TextEditingController();
     Get.defaultDialog(
       title: 'Search',
-      content: TextField(
-        controller: searchCtrl,
-        autofocus: true,
-        decoration: const InputDecoration(
-          hintText: 'Search by merchant, notes, category...',
-          prefixIcon: Icon(Icons.search),
+      content: SizedBox(
+        width: 320,
+        child: TextField(
+          controller: searchCtrl,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Search by merchant, notes, category...',
+            prefixIcon: Icon(Icons.search),
+          ),
+          onSubmitted: (v) {
+            controller.search(v);
+            Get.back();
+          },
         ),
-        onSubmitted: (v) {
-          controller.search(v);
-          Get.back();
-        },
       ),
     );
   }
@@ -212,88 +212,100 @@ class _FilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        border: Border(bottom: BorderSide(color: Theme.of(context).dividerColor)),
-      ),
-      child: Column(
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ..._datePresets.map((p) => Padding(
-                      padding: const EdgeInsets.only(right: 4),
-                      child: Obx(() => FilterChip(
-                            label: Text(p, style: const TextStyle(fontSize: 12)),
-                            selected: controller.selectedDatePreset.value == p.toLowerCase(),
-                            onSelected: (_) => controller.setDatePreset(p.toLowerCase()),
-                          )),
-                    )),
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: ActionChip(
-                    label: const Text('Custom', style: TextStyle(fontSize: 12)),
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+        child: Column(
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ..._datePresets.map((p) => Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: Obx(() => FilterChip(
+                              label: Text(p),
+                              selected: controller.selectedDatePreset.value == p.toLowerCase(),
+                              onSelected: (_) => controller.setDatePreset(p.toLowerCase()),
+                            )),
+                      )),
+                  ActionChip(
+                    label: const Text('Custom'),
                     onPressed: _pickCustomRange,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Obx(() => DropdownButton<String>(
-                      value: controller.selectedCategory.value.isEmpty
-                          ? null
-                          : controller.selectedCategory.value,
-                      hint: const Text('Category', style: TextStyle(fontSize: 12)),
-                      items: [
-                        const DropdownMenuItem(value: null, child: Text('All')),
-                        ...controller.allCategories.map((c) =>
-                            DropdownMenuItem(value: c, child: Text(c))),
-                      ],
-                      onChanged: (v) => controller.filterByCategory(v ?? ''),
-                    )),
-                const SizedBox(width: 12),
-                Obx(() => DropdownButton<String>(
-                      value: controller.selectedType.value.isEmpty
-                          ? null
-                          : controller.selectedType.value,
-                      hint: const Text('Type', style: TextStyle(fontSize: 12)),
-                      items: [
-                        const DropdownMenuItem(value: null, child: Text('All')),
-                        ...AppConstants.transactionTypes.map((t) =>
-                            DropdownMenuItem(value: t, child: Text(t))),
-                      ],
-                      onChanged: (v) => controller.filterByType(v ?? ''),
-                    )),
-                const SizedBox(width: 12),
-                Obx(() => DropdownButton<String>(
-                      value: '${controller.sortField.value}_${controller.sortAsc.value}',
-                      hint: const Text('Sort', style: TextStyle(fontSize: 12)),
-                      items: const [
-                        DropdownMenuItem(value: 'date_false', child: Text('Date \u2193')),
-                        DropdownMenuItem(value: 'date_true', child: Text('Date \u2191')),
-                        DropdownMenuItem(value: 'amount_false', child: Text('Amount \u2193')),
-                        DropdownMenuItem(value: 'amount_true', child: Text('Amount \u2191')),
-                        DropdownMenuItem(value: 'category_true', child: Text('Category A-Z')),
-                        DropdownMenuItem(value: 'category_false', child: Text('Category Z-A')),
-                      ],
-                      onChanged: (v) {
-                        if (v == null) return;
-                        final parts = v.split('_');
-                        controller.sortBy(parts[0], parts[1] == 'true');
-                      },
-                    )),
-              ],
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _DropdownBox(
+                    cs: cs,
+                    child: Obx(() => DropdownButton<String>(
+                          value: controller.selectedCategory.value.isEmpty
+                              ? null
+                              : controller.selectedCategory.value,
+                          hint: const Text('Category'),
+                          isDense: true,
+                          underline: const SizedBox(),
+                          items: [
+                            const DropdownMenuItem(value: null, child: Text('All')),
+                            ...controller.allCategories.map((c) =>
+                                DropdownMenuItem(value: c, child: Text(c))),
+                          ],
+                          onChanged: (v) => controller.filterByCategory(v ?? ''),
+                        )),
+                  ),
+                  const SizedBox(width: 8),
+                  _DropdownBox(
+                    cs: cs,
+                    child: Obx(() => DropdownButton<String>(
+                          value: controller.selectedType.value.isEmpty
+                              ? null
+                              : controller.selectedType.value,
+                          hint: const Text('Type'),
+                          isDense: true,
+                          underline: const SizedBox(),
+                          items: [
+                            const DropdownMenuItem(value: null, child: Text('All')),
+                            ...AppConstants.transactionTypes.map((t) =>
+                                DropdownMenuItem(value: t, child: Text(t))),
+                          ],
+                          onChanged: (v) => controller.filterByType(v ?? ''),
+                        )),
+                  ),
+                  const SizedBox(width: 8),
+                  _DropdownBox(
+                    cs: cs,
+                    child: Obx(() => DropdownButton<String>(
+                          value: '${controller.sortField.value}_${controller.sortAsc.value}',
+                          hint: const Text('Sort'),
+                          isDense: true,
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(value: 'date_false', child: Text('Date ↓')),
+                            DropdownMenuItem(value: 'date_true', child: Text('Date ↑')),
+                            DropdownMenuItem(value: 'amount_false', child: Text('Amount ↓')),
+                            DropdownMenuItem(value: 'amount_true', child: Text('Amount ↑')),
+                            DropdownMenuItem(value: 'category_true', child: Text('A-Z')),
+                            DropdownMenuItem(value: 'category_false', child: Text('Z-A')),
+                          ],
+                          onChanged: (v) {
+                            if (v == null) return;
+                            final parts = v.split('_');
+                            controller.sortBy(parts[0], parts[1] == 'true');
+                          },
+                        )),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -307,5 +319,24 @@ class _FilterBar extends StatelessWidget {
     if (range != null) {
       controller.filterByDateRange(range.start, range.end.add(const Duration(days: 1)));
     }
+  }
+}
+
+class _DropdownBox extends StatelessWidget {
+  final ColorScheme cs;
+  final Widget child;
+
+  const _DropdownBox({required this.cs, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: child,
+    );
   }
 }

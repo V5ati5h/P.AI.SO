@@ -154,6 +154,17 @@ class ProfilePage extends GetView<ProfileController> {
                   ListTile(
                     leading: Container(
                       padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(color: cs.secondaryContainer, borderRadius: BorderRadius.circular(10)),
+                      child: Icon(Icons.sms_rounded, color: cs.onSecondaryContainer, size: 20),
+                    ),
+                    title: const Text('SMS Settings', style: TextStyle(fontWeight: FontWeight.w500)),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Get.toNamed('/sms-settings'),
+                  ),
+                  Divider(height: 1, indent: 56, color: cs.outlineVariant.withValues(alpha: 0.2)),
+                  ListTile(
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(color: cs.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
                       child: const Icon(Icons.info_outline_rounded, size: 20),
                     ),
@@ -233,10 +244,13 @@ class ProfilePage extends GetView<ProfileController> {
     final ctrl = TextEditingController(text: controller.settings.value?.groqApiKey ?? '');
     Get.defaultDialog(
       title: 'Groq API Key',
-      content: TextField(
-        controller: ctrl,
-        decoration: const InputDecoration(labelText: 'API Key', border: OutlineInputBorder()),
-        obscureText: true,
+      content: SizedBox(
+        width: 320,
+        child: TextField(
+          controller: ctrl,
+          decoration: const InputDecoration(labelText: 'API Key'),
+          obscureText: true,
+        ),
       ),
       textConfirm: 'Save',
       onConfirm: () {
